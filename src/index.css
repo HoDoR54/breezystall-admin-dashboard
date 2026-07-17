@@ -50,85 +50,88 @@
 
 :root {
   /* Base */
-  --background: #f5f7fb;
+  --background: #f1f1f1;
   --foreground: #1e293b;
 
-  --card: #ffffff;
+  --card: #fcfcfc;
   --card-foreground: #1e293b;
 
   --popover: #ffffff;
   --popover-foreground: #1e293b;
 
   /* Brand */
-  --primary: #5789D9;
+  --primary: #5789d9;
   --primary-foreground: #ffffff;
 
-  --secondary: #eef3fa;
+  --secondary: #e7edf7;
   --secondary-foreground: #334155;
 
-  --accent: #70b4c2;
+  --accent: #7e4d3a;
   --accent-foreground: #ffffff;
 
   /* UI */
-  --muted: #eef2f7;
+  --muted: #eceff3;
   --muted-foreground: #64748b;
 
-  --border: #d9e2ec;
-  --input: #d9e2ec;
-  --ring: #5789D9;
+  --border: #d6dbe3;
+  --input: #d6dbe3;
+  --ring: #5789d9;
 
   /* Semantic */
-  --success: #16A34A;
+  --success: #16a34a;
   --success-foreground: #ffffff;
 
-  --warning: #F59E0B;
+  --warning: #f59e0b;
   --warning-foreground: #ffffff;
 
-  --destructive: #DC2626;
+  --destructive: #dc2626;
   --destructive-foreground: #ffffff;
 
-  --info: #0EA5E9;
+  --info: #0ea5e9;
   --info-foreground: #ffffff;
 
   --radius: 0.75rem;
 }
 
 .dark {
-  --background: #212224;
+  --background: #1a1818;
   --foreground: #f8fafc;
 
-  --card: #162033;
+  --card: #232020;
   --card-foreground: #f8fafc;
 
-  --popover: #162033;
+  --popover: #2a2525;
   --popover-foreground: #f8fafc;
 
+  /* Brand */
   --primary: #6d9ae3;
   --primary-foreground: #ffffff;
 
-  --secondary: #1f2937;
-  --secondary-foreground: #f8fafc;
+  --secondary: #302d2d;
+  --secondary-foreground: #e5e7eb;
 
-  --accent: #70b4c2;
+  --accent: #4f3429;
   --accent-foreground: #ffffff;
 
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
+  /* UI */
+  --muted: #2a2727;
+  --muted-foreground: #a8b0bf;
 
-  --border: #2b3648;
-  --input: #2b3648;
+  --border: #3a3535;
+  --input: #3a3535;
   --ring: #6d9ae3;
 
-  --success: #22C55E;
+  /* Semantic */
+  --success: #22c55e;
   --success-foreground: #ffffff;
 
-  --warning: #FBBF24;
+  --warning: #fbbf24;
   --warning-foreground: #111827;
 
-  --destructive: #EF4444;
+  --destructive: #ef4444;
   --destructive-foreground: #ffffff;
 
-  --info: #38BDF8;
+  --info: #38bdf8;
   --info-foreground: #ffffff;
 }
 

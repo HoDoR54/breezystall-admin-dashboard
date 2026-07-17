@@ -35,7 +35,7 @@ export function NavMain() {
                     </SidebarGroupLabel>
 
                     <SidebarGroupContent>
-                        <SidebarMenu>
+                        <SidebarMenu className="gap-2">
                             {section.items.map((item) => {
                                 const Icon = item.icon
 
@@ -70,12 +70,12 @@ export function NavMain() {
                                                 <CollapsibleContent>
                                                     <SidebarMenuSub>
                                                         {item.children.map((child) => (
-                                                            <SidebarMenuSubItem key={child.title} className="pt-3">
+                                                            <SidebarMenuSubItem key={child.title}>
                                                                 <SidebarMenuSubButton
                                                                     size="sm"
                                                                     render={<NavLink to={child.href} />}
                                                                     isActive={pathname === child.href}
-                                                                    className="text-sm font-medium pl-3 py-2"
+                                                                    className="text-sm font-normal pl-3 py-3 h-full"
                                                                 >
                                                                     <span>{child.title}</span>
                                                                 </SidebarMenuSubButton>
