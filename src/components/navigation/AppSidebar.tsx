@@ -1,5 +1,4 @@
-import logoDark from "@/assets/images/logo-dark.png"
-import logo from "@/assets/images/logo.png"
+import { Brand } from "@/components/Brand"
 
 import {
     Sidebar,
@@ -15,22 +14,8 @@ export function AppSidebar() {
     return (
         <Sidebar>
             <SidebarHeader>
-                <div className="flex items-center gap-3 px-2 py-2">
-                    {/* Light mode */}
-                    <img
-                        src={logoDark}
-                        alt="SCM Logo"
-                        className="h-8 w-8 object-contain dark:hidden"
-                    />
-
-                    {/* Dark mode */}
-                    <img
-                        src={logo}
-                        alt="SCM Logo"
-                        className="hidden h-8 w-8 object-contain dark:block"
-                    />
-
-                    <span className="text-lg font-bold">SCM</span>
+                <div className="px-2 py-2">
+                    <Brand />
                 </div>
             </SidebarHeader>
 
