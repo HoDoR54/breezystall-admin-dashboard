@@ -94,31 +94,31 @@
 }
 
 .dark {
-  --background: #1a1818;
+  --background: #17181a;
   --foreground: #f8fafc;
 
-  --card: #232020;
+  --card: #1f2124;
   --card-foreground: #f8fafc;
 
-  --popover: #2a2525;
+  --popover: #26282c;
   --popover-foreground: #f8fafc;
 
   /* Brand */
   --primary: #6d9ae3;
   --primary-foreground: #ffffff;
 
-  --secondary: #302d2d;
+  --secondary: #2d3034;
   --secondary-foreground: #e5e7eb;
 
   --accent: #4f3429;
   --accent-foreground: #ffffff;
 
   /* UI */
-  --muted: #2a2727;
+  --muted: #2b2e32;
   --muted-foreground: #a8b0bf;
 
-  --border: #3a3535;
-  --input: #3a3535;
+  --border: #3c4045;
+  --input: #3c4045;
   --ring: #6d9ae3;
 
   /* Semantic */
