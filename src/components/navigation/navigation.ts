@@ -1,8 +1,10 @@
 import {
-    Boxes,
+    KeyRound,
     LayoutDashboard,
-    Package,
-    Truck,
+    ScrollText,
+    Settings,
+    ShieldCheck,
+    Users,
     type LucideIcon,
 } from "lucide-react"
 
@@ -26,29 +28,24 @@ export interface NavSection {
 export const navigation: NavSection[] = [
     {
         title: "Overview",
+        items: [{ title: "Dashboard", href: "/", icon: LayoutDashboard }],
+    },
+    {
+        title: "Access Control",
         items: [
-            { title: "Dashboard", href: "/", icon: LayoutDashboard },
-            { title: "Products", href: "/products", icon: Package },
+            { title: "Users", href: "/users", icon: Users },
+            { title: "Roles", href: "/roles", icon: ShieldCheck },
+            { title: "Permissions", href: "/permissions", icon: KeyRound },
+        ],
+    },
+        {
+        title: "Monitoring",
+        items: [
+            { title: "Audit Logs", href: "/audit-logs", icon: ScrollText },
         ],
     },
     {
-        title: "Stock",
-        items: [
-            {
-                title: "Inventory",
-                icon: Boxes,
-                children: [
-                    { title: "Stock Levels", href: "/inventory/stock" },
-                    { title: "Adjustments", href: "/inventory/adjustments" },
-                    { title: "Transfers", href: "/inventory/transfers" },
-                ],
-            },
-        ],
-    },
-    {
-        title: "Partners",
-        items: [
-            { title: "Suppliers", href: "/suppliers", icon: Truck },
-        ],
+        title: "Platform",
+        items: [{ title: "Settings", href: "/settings", icon: Settings }],
     },
 ]

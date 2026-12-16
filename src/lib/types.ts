@@ -15,6 +15,13 @@ export interface PageMetadata {
     empty: boolean
 }
 
+export interface PageParams {
+    page: number
+    size: number
+    sortBy?: string
+    direction?: "ASC" | "DESC"
+}
+
 export interface PageResponse<T> {
     success: boolean
     message?: string | null

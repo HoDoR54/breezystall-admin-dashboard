@@ -11,7 +11,7 @@ export default function DashboardLayout() {
 
             <AppSidebar />
 
-            <SidebarInset>
+            <SidebarInset className="min-w-0">
 
                 <Header />
 

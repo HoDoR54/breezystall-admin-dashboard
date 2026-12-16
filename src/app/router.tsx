@@ -3,6 +3,9 @@ import { createBrowserRouter } from "react-router-dom";
 import AuthLayout from "@/layouts/AuthLayout";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import LoginPage from "@/features/auth/LoginPage";
+import PermissionsPage from "@/features/rbac/pages/PermissionsPage";
+import RolesPage from "@/features/rbac/pages/RolesPage";
+import UsersPage from "@/features/users/pages/UsersPage";
 import ProtectedRoute from "./ProtectedRoute";
 
 export const router = createBrowserRouter([
@@ -27,29 +30,24 @@ export const router = createBrowserRouter([
                         element: <>Dashboard</>,
                     },
                     {
-                        path: "products",
-                        element: <>Products</>,
+                        path: "users",
+                        element: <UsersPage />,
                     },
                     {
-                        path: "inventory",
-                        children: [
-                            {
-                                path: "stock",
-                                element: <>Stock Levels</>,
-                            },
-                            {
-                                path: "adjustments",
-                                element: <>Adjustments</>,
-                            },
-                            {
-                                path: "transfers",
-                                element: <>Transfers</>,
-                            },
-                        ],
+                        path: "roles",
+                        element: <RolesPage />,
                     },
                     {
-                        path: "suppliers",
-                        element: <>Suppliers</>,
+                        path: "permissions",
+                        element: <PermissionsPage />,
+                    },
+                    {
+                        path: "settings",
+                        element: <>Settings</>,
+                    },
+                    {
+                        path: "audit-logs",
+                        element: <>Audit Logs</>,
                     },
                 ],
             },
