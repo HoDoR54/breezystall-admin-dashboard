@@ -1,7 +1,10 @@
-import { Search } from "lucide-react"
+import { Plus, Search } from "lucide-react"
 import { useMemo, useState } from "react"
+import { Link } from "react-router-dom"
 
+import { Can } from "@/features/auth/hooks"
 import { DataTable } from "@/components/data-table"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
     Select,
@@ -57,13 +60,21 @@ export default function RolesPage() {
 
     return (
         <div className="flex flex-col gap-4">
-            <div>
-                <h1 className="text-2xl font-semibold tracking-tight">
-                    Roles
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                    Platform roles and their permissions
-                </p>
+            <div className="flex items-start justify-between gap-4">
+                <div>
+                    <h1 className="text-2xl font-semibold tracking-tight">
+                        Roles
+                    </h1>
+                    <p className="text-sm text-muted-foreground">
+                        Platform roles and their permissions
+                    </p>
+                </div>
+                <Can permission="platform_role:create">
+                    <Button render={<Link to="/roles/new" />}>
+                        <Plus />
+                        New role
+                    </Button>
+                </Can>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">

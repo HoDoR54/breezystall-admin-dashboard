@@ -1,5 +1,5 @@
 import { api } from "@/lib/api"
-import type { PageParams, PageResponse } from "@/lib/types"
+import type { ApiResponse, PageParams, PageResponse } from "@/lib/types"
 
 export interface PlatformRole {
     id: string
@@ -17,11 +17,24 @@ export interface PlatformPermission {
     permission: string
 }
 
+export interface CreateRoleRequest {
+    name: string
+    description: string | null
+    system: boolean
+    active: boolean
+    permissionIds?: string[]
+}
+
 export const rolesApi = {
     getAll: (params: PageParams) =>
         api
             .get<PageResponse<PlatformRole>>("/platform/roles", { params })
             .then((res) => res.data),
+
+    create: (body: CreateRoleRequest) =>
+        api
+            .post<ApiResponse<PlatformRole>>("/platform/roles", body)
+            .then((res) => res.data.data),
 }
 
 export const permissionsApi = {

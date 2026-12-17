@@ -9,7 +9,10 @@ import type { AuthSession } from "@/features/auth/api"
 const API_VERSION = "v1"
 
 function resolveBaseUrl(): string {
-    const origin = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080"
+    const configured = import.meta.env.VITE_API_BASE_URL
+    // Empty string → same-origin requests (relies on the Vite /api proxy, e.g. when tunneling).
+    if (configured === "") return `/api/${API_VERSION}`
+    const origin = configured ?? "http://localhost:8080"
     return `${origin.replace(/\/+$/, "")}/api/${API_VERSION}`
 }
 

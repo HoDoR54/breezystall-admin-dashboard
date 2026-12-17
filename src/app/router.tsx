@@ -4,6 +4,7 @@ import AuthLayout from "@/layouts/AuthLayout";
 import AuditLogsPage from "@/features/audit/pages/AuditLogsPage";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import LoginPage from "@/features/auth/LoginPage";
+import CreateRolePage from "@/features/rbac/pages/CreateRolePage";
 import PermissionsPage from "@/features/rbac/pages/PermissionsPage";
 import RolesPage from "@/features/rbac/pages/RolesPage";
 import SmtpSettingsPage from "@/features/settings/pages/SmtpSettingsPage";
@@ -43,6 +44,10 @@ export const router = createBrowserRouter([
                     {
                         path: "roles",
                         element: <RolesPage />,
+                    },
+                    {
+                        path: "roles/new",
+                        element: <CreateRolePage />,
                     },
                     {
                         path: "permissions",
