@@ -5,6 +5,7 @@ import DashboardLayout from "@/layouts/DashboardLayout";
 import LoginPage from "@/features/auth/LoginPage";
 import PermissionsPage from "@/features/rbac/pages/PermissionsPage";
 import RolesPage from "@/features/rbac/pages/RolesPage";
+import CreateUserPage from "@/features/users/pages/CreateUserPage";
 import UsersPage from "@/features/users/pages/UsersPage";
 import ProtectedRoute from "./ProtectedRoute";
 
@@ -32,6 +33,10 @@ export const router = createBrowserRouter([
                     {
                         path: "users",
                         element: <UsersPage />,
+                    },
+                    {
+                        path: "users/new",
+                        element: <CreateUserPage />,
                     },
                     {
                         path: "roles",

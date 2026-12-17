@@ -1,7 +1,9 @@
-import { Search } from "lucide-react"
+import { Plus, Search } from "lucide-react"
 import { useMemo, useState } from "react"
+import { Link } from "react-router-dom"
 
 import { DataTable } from "@/components/data-table"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
     Select,
@@ -11,6 +13,7 @@ import {
     SelectValue,
 } from "@/components/ui/select"
 import { ApiError } from "@/lib/types"
+import { Can } from "@/features/auth/hooks"
 import { useRoles } from "@/features/rbac/hooks"
 
 import { userColumns } from "../columns"
@@ -52,13 +55,21 @@ export default function UsersPage() {
 
     return (
         <div className="flex flex-col gap-4">
-            <div>
-                <h1 className="text-2xl font-semibold tracking-tight">
-                    Users
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                    Platform user accounts
-                </p>
+            <div className="flex items-start justify-between gap-4">
+                <div>
+                    <h1 className="text-2xl font-semibold tracking-tight">
+                        Users
+                    </h1>
+                    <p className="text-sm text-muted-foreground">
+                        Platform user accounts
+                    </p>
+                </div>
+                <Can permission="platform_user:create">
+                    <Button render={<Link to="/users/new" />}>
+                        <Plus />
+                        New user
+                    </Button>
+                </Can>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">

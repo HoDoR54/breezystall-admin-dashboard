@@ -9,7 +9,6 @@ import {
     SelectValue,
 } from "@/components/ui/select"
 import type { PageMetadata } from "@/lib/types"
-import { cn } from "@/lib/utils"
 
 export interface DataTablePaginationProps {
     pageMeta: PageMetadata
@@ -111,15 +110,9 @@ export function DataTablePagination({
                             ) : (
                                 <Button
                                     key={item}
-                                    variant={
-                                        item === page ? "default" : "outline"
-                                    }
+                                    variant={item === page ? "accent" : "outline"}
                                     size="sm"
-                                    className={cn(
-                                        "size-8 p-0",
-                                        item === page &&
-                                            "bg-primary text-primary-foreground"
-                                    )}
+                                    className="size-8 p-0"
                                     onClick={() => onPageChange(item)}
                                     aria-label={`Page ${item + 1}`}
                                     aria-current={
