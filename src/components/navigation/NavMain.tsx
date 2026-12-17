@@ -49,11 +49,10 @@ export function NavMain() {
                                         <Collapsible
                                             key={item.title}
                                             defaultOpen={isChildActive}
-                                            className="group/collapsible"
                                         >
                                             <SidebarMenuItem>
                                                 <CollapsibleTrigger
-                                                    className="cursor-pointer"
+                                                    className="group/collapsible cursor-pointer"
                                                     render={
                                                         <SidebarMenuButton
                                                             size="sm"
@@ -64,7 +63,7 @@ export function NavMain() {
                                                 >
                                                     <Icon className="h-4 w-4 shrink-0" />
                                                     <span>{item.title}</span>
-                                                    <ChevronRight className="ml-auto h-3.5 w-3.5 transition-transform group-data-[state=open]/collapsible:rotate-90" />
+                                                    <ChevronRight className="ml-auto h-3.5 w-3.5 transition-transform group-data-[panel-open]/collapsible:rotate-90" />
                                                 </CollapsibleTrigger>
 
                                                 <CollapsibleContent>

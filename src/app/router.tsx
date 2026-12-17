@@ -1,10 +1,11 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 
 import AuthLayout from "@/layouts/AuthLayout";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import LoginPage from "@/features/auth/LoginPage";
 import PermissionsPage from "@/features/rbac/pages/PermissionsPage";
 import RolesPage from "@/features/rbac/pages/RolesPage";
+import SmtpSettingsPage from "@/features/settings/pages/SmtpSettingsPage";
 import CreateUserPage from "@/features/users/pages/CreateUserPage";
 import UsersPage from "@/features/users/pages/UsersPage";
 import ProtectedRoute from "./ProtectedRoute";
@@ -48,7 +49,11 @@ export const router = createBrowserRouter([
                     },
                     {
                         path: "settings",
-                        element: <>Settings</>,
+                        element: <Navigate to="/settings/smtp" replace />,
+                    },
+                    {
+                        path: "settings/smtp",
+                        element: <SmtpSettingsPage />,
                     },
                     {
                         path: "audit-logs",

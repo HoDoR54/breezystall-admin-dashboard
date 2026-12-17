@@ -156,6 +156,8 @@ Notes:
 
 Platform-wide outbound email config (used for tenant 2FA codes, password-reset emails). When `enabled:false` or SMTP unreachable, emails are only logged server-side.
 
+On first boot, `MailSettingsBootstrap` seeds absent `mail.*` keys from env vars (`MAIL_ENABLED`, `MAIL_SMTP_HOST`, `MAIL_SMTP_PORT`, `MAIL_SMTP_USERNAME`, `MAIL_SMTP_PASSWORD`, `MAIL_FROM` — e.g. Gmail defaults in `.env`). Seed-once only: keys already in `platform_settings` are never overwritten, so values edited via this endpoint persist across restarts. To adopt new env values later, update via the endpoint or delete the rows.
+
 `MailSettingsResponse`: `{enabled, host, port, username, from, passwordConfigured}` — the password is **never returned**; `passwordConfigured` indicates one is stored.
 
 `PUT /platform/settings/mail` — perm `platform_setting:update`, full replacement:

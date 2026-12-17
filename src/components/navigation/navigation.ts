@@ -46,6 +46,12 @@ export const navigation: NavSection[] = [
     },
     {
         title: "Platform",
-        items: [{ title: "Settings", href: "/settings", icon: Settings }],
+        items: [
+            {
+                title: "Settings",
+                icon: Settings,
+                children: [{ title: "SMTP", href: "/settings/smtp" }],
+            },
+        ],
     },
 ]
