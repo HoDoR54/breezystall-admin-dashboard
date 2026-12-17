@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 
 import AuthLayout from "@/layouts/AuthLayout";
+import AuditLogsPage from "@/features/audit/pages/AuditLogsPage";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import LoginPage from "@/features/auth/LoginPage";
 import PermissionsPage from "@/features/rbac/pages/PermissionsPage";
@@ -57,7 +58,7 @@ export const router = createBrowserRouter([
                     },
                     {
                         path: "audit-logs",
-                        element: <>Audit Logs</>,
+                        element: <AuditLogsPage />,
                     },
                 ],
             },

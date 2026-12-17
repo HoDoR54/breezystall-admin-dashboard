@@ -40,6 +40,8 @@ export interface DataTableProps<TData extends RowData> {
     /** Server-side pagination driven by the API's `pageMetadata` envelope. */
     pagination?: DataTablePaginationProps
     getRowId?: (row: TData, index: number) => string
+    /** Called when a body row is clicked — adds pointer cursor and hover affordance. */
+    onRowClick?: (row: TData) => void
 }
 
 export function DataTable<TData extends RowData>({
@@ -51,6 +53,7 @@ export function DataTable<TData extends RowData>({
     className,
     pagination,
     getRowId,
+    onRowClick,
 }: DataTableProps<TData>) {
     const table = useTable({
         features,
@@ -68,7 +71,7 @@ export function DataTable<TData extends RowData>({
 
     return (
         <div className={cn("space-y-0", className)}>
-            <div className="overflow-hidden rounded-md border">
+            <div className="overflow-x-auto rounded-md border">
                 <Table>
                     <TableHeader>
                         {headerGroups.map((headerGroup) => (
@@ -105,7 +108,19 @@ export function DataTable<TData extends RowData>({
                             )
                         ) : table.getRowModel().rows.length ? (
                             table.getRowModel().rows.map((row) => (
-                                <TableRow key={row.id} className="group/row">
+                                <TableRow
+                                    key={row.id}
+                                    className={cn(
+                                        "group/row",
+                                        onRowClick &&
+                                            "cursor-pointer"
+                                    )}
+                                    onClick={
+                                        onRowClick
+                                            ? () => onRowClick(row.original)
+                                            : undefined
+                                    }
+                                >
                                     {row.getAllCells().map((cell) => (
                                         <TableCell
                                             key={cell.id}
