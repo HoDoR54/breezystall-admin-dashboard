@@ -6,6 +6,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 import { z } from "zod"
 
+import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { Button } from "@/components/ui/button"
 import {
     Card,
@@ -62,6 +63,8 @@ export default function CreateUserPage() {
     const rolesQuery = useRoles({ page: 0, size: 100 })
     const roles = rolesQuery.data?.data ?? []
     const [showPassword, setShowPassword] = useState(false)
+    const [confirmValues, setConfirmValues] =
+        useState<CreateUserFormValues | null>(null)
 
     const {
         register,
@@ -81,48 +84,49 @@ export default function CreateUserPage() {
         },
     })
 
-    const onSubmit = (values: CreateUserFormValues) => {
-        createUser.mutate(values, {
-            onSuccess: () => {
-                toast.success("User created")
-                navigate("/users")
-            },
-            onError: (error) => {
-                if (error instanceof ApiError) {
-                    if (
-                        error.errorCode ===
-                        "PLATFORM_USER_EMAIL_ALREADY_EXISTS"
-                    ) {
-                        setError("email", { message: error.message })
-                        return
-                    }
-                    if (error.errorCode === "VALIDATION_ERROR") {
-                        let mapped = false
-                        for (const [field, message] of Object.entries(
-                            error.validationErrors ?? {}
-                        )) {
-                            if (
-                                FIELD_NAMES.includes(
-                                    field as (typeof FIELD_NAMES)[number]
-                                )
-                            ) {
-                                setError(
-                                    field as keyof CreateUserFormValues,
-                                    { message }
-                                )
-                                mapped = true
-                            }
-                        }
-                        if (mapped) return
-                    }
+    const submitUser = async (values: CreateUserFormValues) => {
+        try {
+            await createUser.mutateAsync(values)
+            toast.success("User created")
+            navigate("/users")
+        } catch (error) {
+            setConfirmValues(null)
+            if (error instanceof ApiError) {
+                if (
+                    error.errorCode === "PLATFORM_USER_EMAIL_ALREADY_EXISTS"
+                ) {
+                    setError("email", { message: error.message })
+                    return
                 }
-                toast.error(
-                    error instanceof ApiError
-                        ? error.message
-                        : "Failed to create user."
-                )
-            },
-        })
+                if (error.errorCode === "VALIDATION_ERROR") {
+                    let mapped = false
+                    for (const [field, message] of Object.entries(
+                        error.validationErrors ?? {}
+                    )) {
+                        if (
+                            FIELD_NAMES.includes(
+                                field as (typeof FIELD_NAMES)[number]
+                            )
+                        ) {
+                            setError(field as keyof CreateUserFormValues, {
+                                message,
+                            })
+                            mapped = true
+                        }
+                    }
+                    if (mapped) return
+                }
+            }
+            toast.error(
+                error instanceof ApiError
+                    ? error.message
+                    : "Failed to create user."
+            )
+        }
+    }
+
+    const onSubmit = (values: CreateUserFormValues) => {
+        setConfirmValues(values)
     }
 
     return (
@@ -308,6 +312,40 @@ export default function CreateUserPage() {
                     </form>
                 </CardContent>
             </Card>
+
+            <ConfirmDialog
+                open={confirmValues !== null}
+                onOpenChange={(open) => {
+                    if (!open) setConfirmValues(null)
+                }}
+                title="Create user"
+                description={`An email with the sign-in credentials will be sent to ${confirmValues?.email ?? ""}.`}
+                confirmLabel="Create user"
+                onConfirm={() =>
+                    confirmValues ? submitUser(confirmValues) : undefined
+                }
+            >
+                {confirmValues && (
+                    <div className="flex flex-col gap-3 text-sm">
+                        <div className="flex flex-col gap-1">
+                            <span className="text-muted-foreground">
+                                Email
+                            </span>
+                            <span className="font-medium">
+                                {confirmValues.email}
+                            </span>
+                        </div>
+                        <div className="flex flex-col gap-1">
+                            <span className="text-muted-foreground">
+                                Password
+                            </span>
+                            <span className="font-mono font-medium">
+                                {confirmValues.password}
+                            </span>
+                        </div>
+                    </div>
+                )}
+            </ConfirmDialog>
         </div>
     )
 }
