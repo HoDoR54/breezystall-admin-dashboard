@@ -1,7 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2 } from "lucide-react"
 import { useForm, Controller } from "react-hook-form"
-import { toast } from "sonner"
 import { z } from "zod"
 
 import { Button } from "@/components/ui/button"
@@ -21,6 +20,7 @@ import {
     SelectValue,
 } from "@/components/ui/select"
 import { ApiError } from "@/lib/types"
+import { toastApiError, toastSuccess } from "@/lib/toast"
 import { Can } from "@/features/auth/hooks"
 
 import { useMailSettings, useUpdateMailSettings } from "../hooks"
@@ -116,14 +116,10 @@ export default function SmtpSettingsPage() {
             },
             {
                 onSuccess: () => {
-                    toast.success("Mail settings saved")
+                    toastSuccess("Mail settings saved")
                 },
                 onError: (error) =>
-                    toast.error(
-                        error instanceof ApiError
-                            ? error.message
-                            : "Failed to save mail settings."
-                    ),
+                    toastApiError(error, "Failed to save mail settings."),
             }
         )
     }

@@ -3,7 +3,6 @@ import { Loader2 } from "lucide-react"
 import { useMemo, useState } from "react"
 import { useForm } from "react-hook-form"
 import { Link, useNavigate } from "react-router-dom"
-import { toast } from "sonner"
 import { z } from "zod"
 
 import { Button } from "@/components/ui/button"
@@ -21,6 +20,7 @@ import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import { ApiError } from "@/lib/types"
+import { toastApiError, toastSuccess } from "@/lib/toast"
 
 import type { PlatformPermission } from "../api"
 import { useCreateRole, usePermissionCatalog, useRoles } from "../hooks"
@@ -134,7 +134,7 @@ export default function CreateRolePage() {
                 active: true,
                 permissionIds: [...selected],
             })
-            toast.success("Role created")
+            toastSuccess("Role created")
             navigate("/roles")
         } catch (error) {
             if (
@@ -151,11 +151,7 @@ export default function CreateRolePage() {
                 }
                 if (mapped) return
             }
-            toast.error(
-                error instanceof ApiError
-                    ? error.message
-                    : "Failed to create role."
-            )
+            toastApiError(error, "Failed to create role.")
         }
     }
 

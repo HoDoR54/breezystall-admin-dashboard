@@ -1,7 +1,6 @@
 import { Plus, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { DataTable } from "@/components/data-table";
@@ -15,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ApiError } from "@/lib/types";
+import { toastApiError, toastSuccess } from "@/lib/toast";
 import { Can } from "@/features/auth/hooks";
 import { useRoles } from "@/features/rbac/hooks";
 
@@ -170,13 +170,9 @@ export default function UsersPage() {
           if (!deleteTarget) return;
           try {
             await deleteUser.mutateAsync(deleteTarget.id);
-            toast.success("User deleted");
+            toastSuccess("User deleted");
           } catch (error) {
-            toast.error(
-              error instanceof ApiError
-                ? error.message
-                : "Failed to delete user.",
-            );
+            toastApiError(error, "Failed to delete user.");
             throw error;
           }
         }}

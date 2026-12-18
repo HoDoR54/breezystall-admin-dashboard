@@ -3,7 +3,6 @@ import { Dices, Loader2 } from "lucide-react"
 import { useState } from "react"
 import { useForm, Controller } from "react-hook-form"
 import { Link, useNavigate } from "react-router-dom"
-import { toast } from "sonner"
 import { z } from "zod"
 
 import { ConfirmDialog } from "@/components/ConfirmDialog"
@@ -25,6 +24,7 @@ import {
     SelectValue,
 } from "@/components/ui/select"
 import { ApiError } from "@/lib/types"
+import { toastApiError, toastSuccess } from "@/lib/toast"
 import { useRoles } from "@/features/rbac/hooks"
 
 import { useCreateUser } from "../hooks"
@@ -87,7 +87,7 @@ export default function CreateUserPage() {
     const submitUser = async (values: CreateUserFormValues) => {
         try {
             await createUser.mutateAsync(values)
-            toast.success("User created")
+            toastSuccess("User created")
             navigate("/users")
         } catch (error) {
             setConfirmValues(null)
@@ -117,11 +117,7 @@ export default function CreateUserPage() {
                     if (mapped) return
                 }
             }
-            toast.error(
-                error instanceof ApiError
-                    ? error.message
-                    : "Failed to create user."
-            )
+            toastApiError(error, "Failed to create user.")
         }
     }
 
@@ -227,8 +223,9 @@ export default function CreateUserPage() {
                                             shouldValidate: true,
                                         })
                                         setShowPassword(true)
-                                        toast.success(
-                                            "Password generated — copy it before leaving this page."
+                                        toastSuccess(
+                                            "Password generated — copy it before leaving this page.",
+                                            { disappearAfter: 8000 }
                                         )
                                     }}
                                 >
