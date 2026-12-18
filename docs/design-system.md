@@ -1,7 +1,7 @@
 # Design System — SCM Platform Admin Dashboard
 
 Single source of truth for UI conventions. Read this before building any feature.
-Backend API contract lives in `BACKEND_API.md` (temporary — delete after auth is implemented).
+Backend API contract lives in `BACKEND_API.md` (currently scoped to the platform tenant module).
 
 ## Stack
 

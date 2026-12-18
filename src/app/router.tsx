@@ -9,6 +9,9 @@ import PermissionsPage from "@/features/rbac/pages/PermissionsPage";
 import RolesPage from "@/features/rbac/pages/RolesPage";
 import UpdateRolePage from "@/features/rbac/pages/UpdateRolePage";
 import SmtpSettingsPage from "@/features/settings/pages/SmtpSettingsPage";
+import CreateTenantPage from "@/features/tenants/pages/CreateTenantPage";
+import TenantsPage from "@/features/tenants/pages/TenantsPage";
+import UpdateTenantPage from "@/features/tenants/pages/UpdateTenantPage";
 import CreateUserPage from "@/features/users/pages/CreateUserPage";
 import UpdateUserPage from "@/features/users/pages/UpdateUserPage";
 import UsersPage from "@/features/users/pages/UsersPage";
@@ -46,6 +49,18 @@ export const router = createBrowserRouter([
           {
             path: "users/:id/edit",
             element: <UpdateUserPage />,
+          },
+          {
+            path: "tenants",
+            element: <TenantsPage />,
+          },
+          {
+            path: "tenants/new",
+            element: <CreateTenantPage />,
+          },
+          {
+            path: "tenants/:id/edit",
+            element: <UpdateTenantPage />,
           },
           {
             path: "roles",

@@ -1,4 +1,5 @@
 import {
+    Building2,
     KeyRound,
     LayoutDashboard,
     ScrollText,
@@ -29,6 +30,10 @@ export const navigation: NavSection[] = [
     {
         title: "Overview",
         items: [{ title: "Dashboard", href: "/", icon: LayoutDashboard }],
+    },
+    {
+        title: "Tenants",
+        items: [{ title: "Tenants", href: "/tenants", icon: Building2 }],
     },
     {
         title: "Access Control",

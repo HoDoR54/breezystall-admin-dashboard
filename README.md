@@ -30,5 +30,5 @@ Backend must be running (`../scm-backend`, `make run`) — platform auth endpoin
 
 - `AGENTS.md` — architecture, auth/API conventions, commands, known gaps (read first)
 - `docs/design-system.md` — UI standards: tokens, components, patterns
-- `BACKEND_API.md` — backend API contract (**temporary**, removed once auth ships)
+- `BACKEND_API.md` — backend API contract (currently scoped to the platform tenant module)
 - `docs/agent-log/` — history of agent-assisted work

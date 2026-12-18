@@ -19,12 +19,12 @@ React 19 / TypeScript admin dashboard (Vite 8, Tailwind v4, shadcn "base-nova" o
 
 ## Auth & API
 
-- Backend contract: `BACKEND_API.md` at repo root — **temporary**, delete after the auth module ships. Envelope: non-paginated `{success, message?, data, timestamp}`; paginated adds `pageMetadata`. Errors are un-enveloped `{errorCode, message, validationErrors?}` — branch on `errorCode`, never `message`.
+- Backend contract: `BACKEND_API.md` at repo root currently documents the platform tenant module. Envelope: non-paginated `{success, message?, data, timestamp}`; paginated adds `pageMetadata`. Errors are un-enveloped `{errorCode, message, validationErrors?}` — branch on `errorCode`, never `message`.
 - Platform auth is stateless JWT Bearer (`/api/v1/platform/auth/**` public: login/refresh/logout; `/me` Bearer). Access ~15 min, refresh ~7 d, **refresh rotates on every use — serialize refresh calls** (single-flight in the axios interceptor).
 - Tokens in localStorage via zustand persist — backend sets no cookies and JS cannot create `httpOnly` ones, so cookie storage would be equivalent-insecurity with more complexity. XSS exposure accepted for an internal admin dashboard.
 - On any 401: try `/refresh` once, retry original request; refresh 401 → clear tokens → `/login`. Schedule proactive refresh at `expiresIn − 60s`.
 - Permissions are baked into the JWT at issue time — RBAC changes propagate only on refresh (~15 min). `/me` returns the claim snapshot, not live DB state. After mutating roles, tell the user and refresh own session.
-- **Platform user management** exists at `/platform/users` (create/list/get/update/suspend/delete, `platform_user:*` perms; create page at `/users/new`). There is **no password-reset endpoint** for platform users. See `BACKEND_API.md`.
+- **Platform user management** exists at `/platform/users` (create/list/get/update/suspend/delete, `platform_user:*` perms; create page at `/users/new`). There is **no password-reset endpoint** for platform users. See `PlatformUserController` in `scm-backend` for the contract.
 - `system:true` roles can't be updated/deleted (backend 500s); duplicate role names and deleting in-use roles also 500 — check client-side, hide actions in UI.
 
 ## UI conventions
@@ -38,11 +38,11 @@ Full design system doc: `docs/design-system.md` — read it before building UI. 
 ## Agent tooling
 
 - `docs/agent-log/` — history of meaningful agent-assisted work (see its README; copy `_TEMPLATE.md`, name `YYYY-MM-DD-<short-name>.md`). This file holds current knowledge; the log holds history.
-- `docs/design-system.md` — UI standards; `BACKEND_API.md` — API contract (temporary).
+- `docs/design-system.md` — UI standards; `BACKEND_API.md` — current backend module contract (tenant APIs).
 
 ## Known gaps
 
-- Auth module implemented (`src/features/auth/` + `src/lib/api.ts` interceptors) but not yet verified against a running backend — `BACKEND_API.md` stays until first successful login/refresh cycle.
-- Router still has placeholder routes (`/products`, `/inventory/*`, `/suppliers`) that don't match the platform admin domain — will be replaced by RBAC screens (roles/permissions) per BACKEND_API.md build order.
-- `ProtectedRoute` accepts an optional `permission` prop and `<Can>`/`useHasPermission` exist in `features/auth/hooks.ts`, but no route uses them yet; nav items aren't permission-filtered.
+- Auth module implemented (`src/features/auth/` + `src/lib/api.ts` interceptors) but not yet verified against a running backend.
+- Tenant module is implemented at `/tenants` (list/create/edit plus suspend, reactivate, and migrate actions). Route/nav items still are not permission-filtered; tenant actions are gated with `<Can>`.
+- `ProtectedRoute` accepts an optional `permission` prop and `<Can>`/`useHasPermission` exist in `features/auth/hooks.ts`, but no route uses them yet.
 - No test setup at all (no vitest/jest, no test script). `npm run lint` has 4 pre-existing errors in generated `ui/` primitives + `use-mobile.ts` (`react-refresh/only-export-components`, `set-state-in-effect`).
