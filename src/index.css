@@ -148,4 +148,18 @@
   html {
     @apply font-sans;
   }
+
+  button:not(:disabled):not([aria-disabled="true"]):not([data-disabled]),
+  [role="button"]:not([aria-disabled="true"]):not([data-disabled]),
+  [role="menuitem"]:not([data-disabled]):not([aria-disabled="true"]),
+  [role="option"]:not([data-disabled]):not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]):not([data-disabled]),
+  [role="switch"]:not([data-disabled]):not([aria-disabled="true"]),
+  [role="checkbox"]:not([data-disabled]):not([aria-disabled="true"]),
+  [role="radio"]:not([data-disabled]):not([aria-disabled="true"]),
+  label,
+  a[href],
+  summary {
+    cursor: pointer;
+  }
 }

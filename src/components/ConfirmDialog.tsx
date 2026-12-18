@@ -52,7 +52,7 @@ export function ConfirmDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent>
+            <DialogContent className="p-6">
                 <DialogHeader>
                     <DialogTitle>{title}</DialogTitle>
                     {description && (
@@ -60,7 +60,7 @@ export function ConfirmDialog({
                     )}
                 </DialogHeader>
                 {children}
-                <DialogFooter>
+                <DialogFooter className="-mx-6 -mb-6 p-6">
                     <Button
                         variant="outline"
                         onClick={() => onOpenChange(false)}

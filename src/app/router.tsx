@@ -9,64 +9,69 @@ import PermissionsPage from "@/features/rbac/pages/PermissionsPage";
 import RolesPage from "@/features/rbac/pages/RolesPage";
 import SmtpSettingsPage from "@/features/settings/pages/SmtpSettingsPage";
 import CreateUserPage from "@/features/users/pages/CreateUserPage";
+import UpdateUserPage from "@/features/users/pages/UpdateUserPage";
 import UsersPage from "@/features/users/pages/UsersPage";
 import ProtectedRoute from "./ProtectedRoute";
 
 export const router = createBrowserRouter([
-    {
-        element: <AuthLayout />,
-        children: [
-            {
-                path: "/login",
-                element: <LoginPage />,
-            },
-        ],
-    },
+  {
+    element: <AuthLayout />,
+    children: [
+      {
+        path: "/login",
+        element: <LoginPage />,
+      },
+    ],
+  },
 
-    {
-        element: <ProtectedRoute />,
+  {
+    element: <ProtectedRoute />,
+    children: [
+      {
+        element: <DashboardLayout />,
         children: [
-            {
-                element: <DashboardLayout />,
-                children: [
-                    {
-                        index: true,
-                        element: <>Dashboard</>,
-                    },
-                    {
-                        path: "users",
-                        element: <UsersPage />,
-                    },
-                    {
-                        path: "users/new",
-                        element: <CreateUserPage />,
-                    },
-                    {
-                        path: "roles",
-                        element: <RolesPage />,
-                    },
-                    {
-                        path: "roles/new",
-                        element: <CreateRolePage />,
-                    },
-                    {
-                        path: "permissions",
-                        element: <PermissionsPage />,
-                    },
-                    {
-                        path: "settings",
-                        element: <Navigate to="/settings/smtp" replace />,
-                    },
-                    {
-                        path: "settings/smtp",
-                        element: <SmtpSettingsPage />,
-                    },
-                    {
-                        path: "audit-logs",
-                        element: <AuditLogsPage />,
-                    },
-                ],
-            },
+          {
+            index: true,
+            element: <>Dashboard</>,
+          },
+          {
+            path: "users",
+            element: <UsersPage />,
+          },
+          {
+            path: "users/new",
+            element: <CreateUserPage />,
+          },
+          {
+            path: "users/:id/edit",
+            element: <UpdateUserPage />,
+          },
+          {
+            path: "roles",
+            element: <RolesPage />,
+          },
+          {
+            path: "roles/new",
+            element: <CreateRolePage />,
+          },
+          {
+            path: "permissions",
+            element: <PermissionsPage />,
+          },
+          {
+            path: "settings",
+            element: <Navigate to="/settings/smtp" replace />,
+          },
+          {
+            path: "settings/smtp",
+            element: <SmtpSettingsPage />,
+          },
+          {
+            path: "audit-logs",
+            element: <AuditLogsPage />,
+          },
         ],
-    },
+      },
+    ],
+  },
 ]);
