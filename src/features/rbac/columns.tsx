@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 
 import type { PlatformPermission, PlatformRole } from "./api"
+import { Can } from "@/features/auth/hooks"
 
 const roleColumnHelper =
     createColumnHelper<DataTableFeatures, PlatformRole>()
@@ -21,7 +22,16 @@ const permissionColumnHelper =
 const stickyActionsClassName =
     "sticky right-0 border-l bg-background group-hover/row:bg-muted/50"
 
-export const roleColumns = roleColumnHelper.columns([
+interface RoleColumnActions {
+    onUpdate: (role: PlatformRole) => void
+    onDelete: (role: PlatformRole) => void
+}
+
+export function createRoleColumns({
+    onUpdate,
+    onDelete,
+}: RoleColumnActions) {
+    return roleColumnHelper.columns([
     roleColumnHelper.accessor("name", {
         header: "Name",
         cell: ({ row }) => (
@@ -73,23 +83,32 @@ export const roleColumns = roleColumnHelper.columns([
                     <MoreVertical className="size-4" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                    <DropdownMenuItem disabled={row.original.system}>
-                        <Pencil />
-                        Update
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                        variant="destructive"
-                        disabled={row.original.system}
-                    >
-                        <Trash2 />
-                        Delete
-                    </DropdownMenuItem>
+                    <Can permission="platform_role:update">
+                        <DropdownMenuItem
+                            disabled={row.original.system}
+                            onClick={() => onUpdate(row.original)}
+                        >
+                            <Pencil />
+                            Update
+                        </DropdownMenuItem>
+                    </Can>
+                    <Can permission="platform_role:delete">
+                        <DropdownMenuItem
+                            variant="destructive"
+                            disabled={row.original.system}
+                            onClick={() => onDelete(row.original)}
+                        >
+                            <Trash2 />
+                            Delete
+                        </DropdownMenuItem>
+                    </Can>
                 </DropdownMenuContent>
             </DropdownMenu>
         ),
         meta: { className: stickyActionsClassName },
     }),
-])
+    ])
+}
 
 export const permissionColumns = permissionColumnHelper.columns([
     permissionColumnHelper.accessor("permission", {

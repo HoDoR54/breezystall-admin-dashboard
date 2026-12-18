@@ -1,8 +1,9 @@
 import { Plus, Search } from "lucide-react"
 import { useMemo, useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 
 import { Can } from "@/features/auth/hooks"
+import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { DataTable } from "@/components/data-table"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -14,21 +15,37 @@ import {
     SelectValue,
 } from "@/components/ui/select"
 import { ApiError } from "@/lib/types"
+import { toastApiError, toastSuccess } from "@/lib/toast"
 
-import { roleColumns } from "../columns"
-import { useRoles } from "../hooks"
+import { createRoleColumns } from "../columns"
+import { useDeleteRole, useRoles } from "../hooks"
+import type { PlatformRole } from "../api"
 
 type TypeFilter = "all" | "system" | "custom"
 type StatusFilter = "all" | "active" | "inactive"
 
 export default function RolesPage() {
+    const navigate = useNavigate()
     const [page, setPage] = useState(0)
     const [size, setSize] = useState(20)
     const [search, setSearch] = useState("")
     const [type, setType] = useState<TypeFilter>("all")
     const [status, setStatus] = useState<StatusFilter>("all")
+    const [deleteTarget, setDeleteTarget] = useState<PlatformRole | null>(
+        null
+    )
 
     const rolesQuery = useRoles({ page, size })
+    const deleteRole = useDeleteRole()
+
+    const columns = useMemo(
+        () =>
+            createRoleColumns({
+                onUpdate: (role) => navigate(`/roles/${role.id}/edit`),
+                onDelete: setDeleteTarget,
+            }),
+        [navigate]
+    )
 
     const roles = useMemo(
         () => rolesQuery.data?.data ?? [],
@@ -150,7 +167,7 @@ export default function RolesPage() {
                 </p>
             ) : (
                 <DataTable
-                    columns={roleColumns}
+                    columns={columns}
                     data={filteredRoles}
                     isLoading={rolesQuery.isPending}
                     getRowId={(role) => role.id}
@@ -173,6 +190,48 @@ export default function RolesPage() {
                     }
                 />
             )}
+
+            <ConfirmDialog
+                open={deleteTarget !== null}
+                onOpenChange={(open) => {
+                    if (!open) setDeleteTarget(null)
+                }}
+                title="Delete role"
+                description="This action cannot be undone. Roles assigned to users cannot be deleted."
+                confirmLabel="Delete role"
+                variant="destructive"
+                onConfirm={async () => {
+                    if (!deleteTarget) return
+                    try {
+                        await deleteRole.mutateAsync(deleteTarget.id)
+                        toastSuccess("Role deleted")
+                    } catch (error) {
+                        toastApiError(error, "Failed to delete role.")
+                        throw error
+                    }
+                }}
+            >
+                {deleteTarget && (
+                    <div className="flex flex-col gap-3 text-sm">
+                        <div className="flex flex-col gap-1">
+                            <span className="text-muted-foreground">
+                                Name
+                            </span>
+                            <span className="font-medium">
+                                {deleteTarget.name}
+                            </span>
+                        </div>
+                        <div className="flex flex-col gap-1">
+                            <span className="text-muted-foreground">
+                                Description
+                            </span>
+                            <span className="font-medium">
+                                {deleteTarget.description ?? "—"}
+                            </span>
+                        </div>
+                    </div>
+                )}
+            </ConfirmDialog>
         </div>
     )
 }

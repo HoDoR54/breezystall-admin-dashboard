@@ -47,7 +47,9 @@ export default function UpdateUserPage() {
   const user = userQuery.data;
   const updateUser = useUpdateUser();
   const rolesQuery = useRoles({ page: 0, size: 100 });
-  const roles = rolesQuery.data?.data ?? [];
+  const roles = (rolesQuery.data?.data ?? []).filter(
+    (r) => !r.system || r.id === user?.role.id,
+  );
   const [confirmValues, setConfirmValues] =
     useState<UpdateUserFormValues | null>(null);
 

@@ -7,6 +7,7 @@ import LoginPage from "@/features/auth/LoginPage";
 import CreateRolePage from "@/features/rbac/pages/CreateRolePage";
 import PermissionsPage from "@/features/rbac/pages/PermissionsPage";
 import RolesPage from "@/features/rbac/pages/RolesPage";
+import UpdateRolePage from "@/features/rbac/pages/UpdateRolePage";
 import SmtpSettingsPage from "@/features/settings/pages/SmtpSettingsPage";
 import CreateUserPage from "@/features/users/pages/CreateUserPage";
 import UpdateUserPage from "@/features/users/pages/UpdateUserPage";
@@ -53,6 +54,10 @@ export const router = createBrowserRouter([
           {
             path: "roles/new",
             element: <CreateRolePage />,
+          },
+          {
+            path: "roles/:id/edit",
+            element: <UpdateRolePage />,
           },
           {
             path: "permissions",

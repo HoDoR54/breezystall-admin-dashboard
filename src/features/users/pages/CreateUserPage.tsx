@@ -61,7 +61,7 @@ export default function CreateUserPage() {
     const navigate = useNavigate()
     const createUser = useCreateUser()
     const rolesQuery = useRoles({ page: 0, size: 100 })
-    const roles = rolesQuery.data?.data ?? []
+    const roles = (rolesQuery.data?.data ?? []).filter((r) => !r.system)
     const [showPassword, setShowPassword] = useState(false)
     const [confirmValues, setConfirmValues] =
         useState<CreateUserFormValues | null>(null)

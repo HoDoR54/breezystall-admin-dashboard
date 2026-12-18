@@ -89,16 +89,16 @@ Paginated list. `GET /platform/permissions/{id}` → single (404 `PERMISSION_NOT
 
 `PlatformRoleResponse`: `{id, name (unique ≤100), description, system, active}`.
 
-- `system:true` roles (SUPER_ADMIN) **cannot be updated/deleted** — backend throws unmapped `IllegalStateException` → **500**. Hide edit/delete in UI.
-- Duplicate `name` → **500** (unique violation unmapped). Check existence client-side.
-- Deleting a role that still has users → **500** FK violation. No API to list a role's users.
+- `system:true` roles (SUPER_ADMIN) **cannot be updated/deleted** — backend throws `BusinessException` → **400** `SYSTEM_ROLE_PROTECTED`. Hide edit/delete in UI.
+- Duplicate `name` → **409** `DUPLICATE_RESOURCE` (unique violations are mapped globally). Still check existence client-side for a field-level message.
+- Deleting a role that still has users → **400** `ROLE_IN_USE`. Permission assignments (`platform_role_permissions` rows) are removed automatically on delete.
 
 | Method+Path | Perm | Body | Response |
 |---|---|---|---|
 | `POST /platform/roles` | `platform_role:create` | `{name, description, system:false, active:true, permissionIds?:[uuid...]}` (all fields sent explicitly; primitives default false if omitted) | 200 role |
 | `GET /platform/roles` | `platform_role:read` | — | paginated |
 | `GET /platform/roles/{id}` | `platform_role:read` | — | 200 role / 404 |
-| `PUT /platform/roles/{id}` | `platform_role:update` | `{name, description, active}` — full replacement, `system` immutable; system role → 500 | 200 role |
+| `PUT /platform/roles/{id}` | `platform_role:update` | `{name, description, active}` — full replacement, `system` immutable; system role → 400 `SYSTEM_ROLE_PROTECTED` | 200 role |
 | `DELETE /platform/roles/{id}` | `platform_role:delete` | — | 204 |
 
 ### Permission assignment — `/platform/roles/{id}/permissions*`
@@ -133,7 +133,7 @@ Notes:
 
 - Created users are `enabled=true` + `emailVerified=true` (no platform email-verification flow exists). The super admin is still also created at startup from `SUPER_ADMIN_*` env vars when absent.
 - **No password change/reset** for platform users.
-- Create/update errors: `400 VALIDATION_ERROR`; `404 USER_NOT_FOUND` / `404 ROLE_NOT_FOUND` (bad `roleId`); `409 PLATFORM_USER_EMAIL_ALREADY_EXISTS` (email taken by a *different* user — re-sending the same email, any case, is fine).
+- Create/update errors: `400 VALIDATION_ERROR`; `400 SYSTEM_ROLE_NOT_ASSIGNABLE` (assigning a `system:true` role like SUPER_ADMIN — there is only ever one; keeping the same system role on update is allowed); `404 USER_NOT_FOUND` / `404 ROLE_NOT_FOUND` (bad `roleId`); `409 PLATFORM_USER_EMAIL_ALREADY_EXISTS` (email taken by a *different* user — re-sending the same email, any case, is fine).
 - Re-enable a suspended user via `PUT` with `enabled:true`. Suspend/delete revoke refresh tokens immediately, but an already-issued access token stays valid until expiry (~15 min) — the user simply cannot refresh afterwards.
 - `DELETE` is a hard delete (platform users have no soft delete).
 

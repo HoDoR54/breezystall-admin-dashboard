@@ -25,16 +25,34 @@ export interface CreateRoleRequest {
     permissionIds?: string[]
 }
 
+export interface UpdateRoleRequest {
+    name: string
+    description: string | null
+    active: boolean
+}
+
 export const rolesApi = {
     getAll: (params: PageParams) =>
         api
             .get<PageResponse<PlatformRole>>("/platform/roles", { params })
             .then((res) => res.data),
 
+    getById: (id: string) =>
+        api
+            .get<ApiResponse<PlatformRole>>(`/platform/roles/${id}`)
+            .then((res) => res.data.data),
+
     create: (body: CreateRoleRequest) =>
         api
             .post<ApiResponse<PlatformRole>>("/platform/roles", body)
             .then((res) => res.data.data),
+
+    update: (id: string, body: UpdateRoleRequest) =>
+        api
+            .put<ApiResponse<PlatformRole>>(`/platform/roles/${id}`, body)
+            .then((res) => res.data.data),
+
+    remove: (id: string) => api.delete(`/platform/roles/${id}`),
 }
 
 export const permissionsApi = {
