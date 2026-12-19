@@ -22,7 +22,7 @@ import {
 import { ApiError } from "@/lib/types"
 import { Can } from "@/features/auth/hooks"
 
-import type { AuditFilters, AuditLog } from "../api"
+import type { AuditFilters, AuditLog, AuditRequestGroup } from "../api"
 import { auditColumns } from "../columns"
 import { useAuditLogs, useAuditResources } from "../hooks"
 
@@ -68,6 +68,61 @@ function DetailRow({ label, value }: { label: string; value: string }) {
     )
 }
 
+function AuditItemCard({ item }: { item: AuditLog }) {
+    return (
+        <div className="flex flex-col gap-3 rounded-md border p-3">
+            <div className="flex items-center gap-2">
+                <Badge variant="outline" className="font-mono text-xs">
+                    {item.action}
+                </Badge>
+                <Badge
+                    className={
+                        item.success
+                            ? "border-success/30 bg-success/10 text-success"
+                            : "border-destructive/30 bg-destructive/10 text-destructive"
+                    }
+                >
+                    {item.success ? "Success" : "Failed"}
+                </Badge>
+                <span className="ml-auto text-xs text-muted-foreground">
+                    {dateTimeFormatter.format(new Date(item.createdAt))}
+                </span>
+            </div>
+
+            {item.description && (
+                <p className="text-sm">{item.description}</p>
+            )}
+
+            <div className="grid grid-cols-2 gap-3">
+                <DetailRow label="Resource" value={item.resource} />
+                <DetailRow label="User ID" value={item.userId ?? "—"} />
+                <DetailRow label="Entity ID" value={item.entityId ?? "—"} />
+                <DetailRow label="IP address" value={item.ipAddress ?? "—"} />
+            </div>
+
+            {item.userAgent && (
+                <div className="flex flex-col gap-0.5">
+                    <span className="text-xs text-muted-foreground">
+                        User agent
+                    </span>
+                    <span className="break-all font-mono text-xs">
+                        {item.userAgent}
+                    </span>
+                </div>
+            )}
+
+            <div className="flex flex-col gap-0.5">
+                <span className="text-xs text-muted-foreground">
+                    Metadata
+                </span>
+                <pre className="max-h-40 overflow-auto rounded-md bg-muted p-3 font-mono text-xs whitespace-pre-wrap">
+                    {prettyMetadata(item.metadata)}
+                </pre>
+            </div>
+        </div>
+    )
+}
+
 type StatusFilter = "all" | "success" | "failed"
 
 export default function AuditLogsPage() {
@@ -79,7 +134,7 @@ export default function AuditLogsPage() {
     const [dateFrom, setDateFrom] = useState("")
     const [dateTo, setDateTo] = useState("")
     const [requestFilter, setRequestFilter] = useState<string | null>(null)
-    const [selected, setSelected] = useState<AuditLog | null>(null)
+    const [selected, setSelected] = useState<AuditRequestGroup | null>(null)
 
     const debouncedSearch = useDebouncedValue(search)
     const resourcesQuery = useAuditResources()
@@ -107,7 +162,7 @@ export default function AuditLogsPage() {
         debouncedSearch.trim() !== ""
 
     const auditQuery = useAuditLogs({ page, size }, filters)
-    const audits = auditQuery.data?.data ?? []
+    const groups = auditQuery.data?.data ?? []
     const pageMeta = auditQuery.data?.pageMetadata
 
     const columns = useMemo(
@@ -276,9 +331,9 @@ export default function AuditLogsPage() {
                 ) : (
                     <DataTable
                         columns={columns}
-                        data={audits}
+                        data={groups}
                         isLoading={auditQuery.isPending}
-                        getRowId={(audit) => audit.id}
+                        getRowId={(group) => group.requestId}
                         onRowClick={setSelected}
                         emptyMessage={
                             hasActiveFilters
@@ -306,77 +361,29 @@ export default function AuditLogsPage() {
                         if (!open) setSelected(null)
                     }}
                 >
-                    <DialogContent className="sm:max-w-lg">
+                    <DialogContent className="sm:max-w-2xl">
                         {selected && (
                             <>
                                 <DialogHeader>
-                                    <DialogTitle className="flex items-center gap-2">
-                                        {selected.action}
-                                        <Badge
-                                            className={
-                                                selected.success
-                                                    ? "border-success/30 bg-success/10 text-success"
-                                                    : "border-destructive/30 bg-destructive/10 text-destructive"
-                                            }
-                                        >
-                                            {selected.success
-                                                ? "Success"
-                                                : "Failed"}
-                                        </Badge>
+                                    <DialogTitle className="font-mono text-sm break-all">
+                                        {selected.requestId}
                                     </DialogTitle>
                                     <DialogDescription>
-                                        {selected.description ??
-                                            "Audit log entry"}
+                                        {selected.items.length} audit record
+                                        {selected.items.length === 1
+                                            ? ""
+                                            : "s"}{" "}
+                                        for this request
                                     </DialogDescription>
                                 </DialogHeader>
 
-                                <div className="grid grid-cols-2 gap-3">
-                                    <DetailRow
-                                        label="Time"
-                                        value={dateTimeFormatter.format(
-                                            new Date(selected.createdAt)
-                                        )}
-                                    />
-                                    <DetailRow
-                                        label="Resource"
-                                        value={selected.resource}
-                                    />
-                                    <DetailRow
-                                        label="User ID"
-                                        value={selected.userId ?? "—"}
-                                    />
-                                    <DetailRow
-                                        label="Entity ID"
-                                        value={selected.entityId ?? "—"}
-                                    />
-                                    <DetailRow
-                                        label="IP address"
-                                        value={selected.ipAddress ?? "—"}
-                                    />
-                                    <DetailRow
-                                        label="Request ID"
-                                        value={selected.requestId}
-                                    />
-                                </div>
-
-                                {selected.userAgent && (
-                                    <div className="flex flex-col gap-0.5">
-                                        <span className="text-xs text-muted-foreground">
-                                            User agent
-                                        </span>
-                                        <span className="break-all font-mono text-xs">
-                                            {selected.userAgent}
-                                        </span>
-                                    </div>
-                                )}
-
-                                <div className="flex flex-col gap-0.5">
-                                    <span className="text-xs text-muted-foreground">
-                                        Metadata
-                                    </span>
-                                    <pre className="max-h-48 overflow-auto rounded-md bg-muted p-3 font-mono text-xs whitespace-pre-wrap">
-                                        {prettyMetadata(selected.metadata)}
-                                    </pre>
+                                <div className="flex max-h-[65vh] flex-col gap-3 overflow-y-auto pr-1">
+                                    {selected.items.map((item) => (
+                                        <AuditItemCard
+                                            key={item.id}
+                                            item={item}
+                                        />
+                                    ))}
                                 </div>
                             </>
                         )}

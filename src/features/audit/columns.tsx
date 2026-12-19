@@ -4,9 +4,9 @@ import type { DataTableFeatures } from "@/components/data-table"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 
-import type { AuditLog } from "./api"
+import type { AuditRequestGroup } from "./api"
 
-const columnHelper = createColumnHelper<DataTableFeatures, AuditLog>()
+const columnHelper = createColumnHelper<DataTableFeatures, AuditRequestGroup>()
 
 const dateTimeFormatter = new Intl.DateTimeFormat("en", {
     dateStyle: "medium",
@@ -17,58 +17,29 @@ function shortId(id: string | null): string {
     return id ? `${id.slice(0, 8)}…` : "—"
 }
 
+function latestItem(group: AuditRequestGroup) {
+    return group.items.reduce<AuditRequestGroup["items"][number] | undefined>(
+        (latest, item) =>
+            !latest || item.createdAt > latest.createdAt ? item : latest,
+        undefined
+    )
+}
+
+function uniqueValues(group: AuditRequestGroup, pick: (item: AuditRequestGroup["items"][number]) => string) {
+    return [...new Set(group.items.map(pick))]
+}
+
 export function auditColumns(onViewRequest: (requestId: string) => void) {
     return columnHelper.columns([
-        columnHelper.accessor("createdAt", {
-            header: "Time",
-            cell: ({ row }) =>
-                dateTimeFormatter.format(new Date(row.original.createdAt)),
-        }),
-        columnHelper.accessor("action", {
-            header: "Action",
-            cell: ({ row }) => (
-                <Badge variant="outline" className="font-mono text-xs">
-                    {row.original.action}
-                </Badge>
-            ),
-        }),
-        columnHelper.accessor("resource", {
-            header: "Resource",
-            cell: ({ row }) => (
-                <span className="font-mono text-xs">
-                    {row.original.resource}
-                </span>
-            ),
-        }),
-        columnHelper.accessor("description", {
-            header: "Description",
-            cell: ({ row }) => (
-                <span className="line-clamp-2 max-w-64">
-                    {row.original.description ?? "—"}
-                </span>
-            ),
-        }),
-        columnHelper.accessor("userId", {
-            header: "User",
-            cell: ({ row }) => (
-                <span
-                    className="font-mono text-xs"
-                    title={row.original.userId ?? undefined}
-                >
-                    {shortId(row.original.userId)}
-                </span>
-            ),
-        }),
-        columnHelper.accessor("success", {
-            header: "Status",
-            cell: ({ row }) =>
-                row.original.success ? (
-                    <Badge className="border-success/30 bg-success/10 text-success">
-                        Success
-                    </Badge>
-                ) : (
-                    <Badge variant="destructive">Failed</Badge>
-                ),
+        columnHelper.display({
+            id: "latestAt",
+            header: "Latest activity",
+            cell: ({ row }) => {
+                const latest = latestItem(row.original)
+                return latest
+                    ? dateTimeFormatter.format(new Date(latest.createdAt))
+                    : "—"
+            },
         }),
         columnHelper.display({
             id: "requestId",
@@ -86,6 +57,63 @@ export function auditColumns(onViewRequest: (requestId: string) => void) {
                 >
                     {shortId(row.original.requestId)}
                 </Button>
+            ),
+        }),
+        columnHelper.display({
+            id: "items",
+            header: "Items",
+            cell: ({ row }) => (
+                <Badge variant="secondary">{row.original.items.length}</Badge>
+            ),
+        }),
+        columnHelper.display({
+            id: "actions",
+            header: "Actions",
+            cell: ({ row }) => (
+                <span className="line-clamp-2 max-w-56 font-mono text-xs">
+                    {uniqueValues(row.original, (item) => item.action).join(", ")}
+                </span>
+            ),
+        }),
+        columnHelper.display({
+            id: "resources",
+            header: "Resources",
+            cell: ({ row }) => (
+                <span className="line-clamp-2 max-w-56 font-mono text-xs">
+                    {uniqueValues(row.original, (item) => item.resource).join(", ")}
+                </span>
+            ),
+        }),
+        columnHelper.display({
+            id: "status",
+            header: "Status",
+            cell: ({ row }) => {
+                const failed = row.original.items.filter(
+                    (item) => !item.success
+                ).length
+                if (failed === 0) {
+                    return (
+                        <Badge className="border-success/30 bg-success/10 text-success">
+                            Success
+                        </Badge>
+                    )
+                }
+                return (
+                    <Badge variant="destructive">
+                        {failed === row.original.items.length
+                            ? "Failed"
+                            : `${failed} failed`}
+                    </Badge>
+                )
+            },
+        }),
+        columnHelper.display({
+            id: "description",
+            header: "Latest description",
+            cell: ({ row }) => (
+                <span className="line-clamp-2 max-w-64">
+                    {latestItem(row.original)?.description ?? "—"}
+                </span>
             ),
         }),
     ])

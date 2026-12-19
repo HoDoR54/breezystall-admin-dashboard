@@ -16,6 +16,11 @@ export interface AuditLog {
     createdAt: string
 }
 
+export interface AuditRequestGroup {
+    requestId: string
+    items: AuditLog[]
+}
+
 export interface AuditFilters {
     requestId?: string
     success?: boolean
@@ -28,7 +33,7 @@ export interface AuditFilters {
 export const auditApi = {
     getAll: (params: PageParams, filters: AuditFilters = {}) =>
         api
-            .get<PageResponse<AuditLog>>("/platform/audits", {
+            .get<PageResponse<AuditRequestGroup>>("/platform/audits", {
                 params: { ...params, ...filters },
             })
             .then((res) => res.data),
