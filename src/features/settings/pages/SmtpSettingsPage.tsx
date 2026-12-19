@@ -127,7 +127,7 @@ export default function SmtpSettingsPage() {
     return (
         <div className="flex flex-col gap-4">
             <div>
-                <h1 className="text-2xl font-semibold tracking-tight">SMTP</h1>
+                <h1 className="text-2xl font-medium tracking-tight">SMTP</h1>
                 <p className="text-sm text-muted-foreground">
                     Outbound email server used for notifications and password
                     resets

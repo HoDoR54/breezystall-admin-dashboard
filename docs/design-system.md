@@ -40,7 +40,7 @@ Tokens are CSS variables in `src/index.css`, mapped to Tailwind utilities via `@
 ### Radius & typography
 
 - `--radius: 0.75rem`; derived `rounded-sm/md/lg/xl/2xl/3xl/4xl` utilities available.
-- Font: **Geist Variable** (`font-sans` everywhere, `font-heading` aliases it).
+- Font: **Inter Variable** (`font-sans` everywhere, `font-heading` aliases it).
 - Base border: `border-border`; focus: `outline-ring/50` globally.
 
 ## Component conventions

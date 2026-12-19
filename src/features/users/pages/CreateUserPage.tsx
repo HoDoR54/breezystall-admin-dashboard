@@ -128,7 +128,7 @@ export default function CreateUserPage() {
     return (
         <div className="flex flex-col gap-4">
             <div>
-                <h1 className="text-2xl font-semibold tracking-tight">
+                <h1 className="text-2xl font-medium tracking-tight">
                     New user
                 </h1>
                 <p className="text-sm text-muted-foreground">

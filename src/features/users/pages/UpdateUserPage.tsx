@@ -130,7 +130,7 @@ export default function UpdateUserPage() {
     return (
       <div className="flex flex-col gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Edit user</h1>
+          <h1 className="text-2xl font-medium tracking-tight">Edit user</h1>
         </div>
         <p role="alert" className="text-sm text-destructive">
           {userQuery.error instanceof ApiError
@@ -149,7 +149,7 @@ export default function UpdateUserPage() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Edit user</h1>
+        <h1 className="text-2xl font-medium tracking-tight">Edit user</h1>
         <p className="text-sm text-muted-foreground">
           Update the platform user account
         </p>

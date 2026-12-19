@@ -126,7 +126,7 @@ export default function UpdateRolePage() {
         return (
             <div className="flex flex-col gap-4">
                 <div>
-                    <h1 className="text-2xl font-semibold tracking-tight">
+                    <h1 className="text-2xl font-medium tracking-tight">
                         Edit role
                     </h1>
                 </div>
@@ -148,7 +148,7 @@ export default function UpdateRolePage() {
         return (
             <div className="flex flex-col gap-4">
                 <div>
-                    <h1 className="text-2xl font-semibold tracking-tight">
+                    <h1 className="text-2xl font-medium tracking-tight">
                         Edit role
                     </h1>
                 </div>
@@ -167,7 +167,7 @@ export default function UpdateRolePage() {
     return (
         <div className="flex flex-col gap-4">
             <div>
-                <h1 className="text-2xl font-semibold tracking-tight">
+                <h1 className="text-2xl font-medium tracking-tight">
                     Edit role
                 </h1>
                 <p className="text-sm text-muted-foreground">

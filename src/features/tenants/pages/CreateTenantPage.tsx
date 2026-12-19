@@ -136,7 +136,7 @@ export default function CreateTenantPage() {
     return (
       <div className="flex flex-col gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-2xl font-medium tracking-tight">
             Tenant created
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -222,7 +222,7 @@ export default function CreateTenantPage() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">New tenant</h1>
+        <h1 className="text-2xl font-medium tracking-tight">New tenant</h1>
         <p className="text-sm text-muted-foreground">
           Create an organization workspace and provision its database
         </p>
