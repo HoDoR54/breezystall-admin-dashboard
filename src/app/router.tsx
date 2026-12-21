@@ -2,8 +2,17 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 
 import AuthLayout from "@/layouts/AuthLayout";
 import AuditLogsPage from "@/features/audit/pages/AuditLogsPage";
+import AboutUsPage from "@/features/content/pages/AboutUsPage";
+import AnnouncementsPage from "@/features/content/pages/AnnouncementsPage";
+import BannersPage from "@/features/content/pages/BannersPage";
 import DashboardLayout from "@/layouts/DashboardLayout";
+import FaqsPage from "@/features/content/pages/FaqsPage";
+import FeaturesPage from "@/features/billing/pages/FeaturesPage";
 import LoginPage from "@/features/auth/LoginPage";
+import PaymentCredentialsPage from "@/features/settings/pages/PaymentCredentialsPage";
+import PaymentsPage from "@/features/billing/pages/PaymentsPage";
+import PlansPage from "@/features/billing/pages/PlansPage";
+import SubscriptionsPage from "@/features/billing/pages/SubscriptionsPage";
 import CreateRolePage from "@/features/rbac/pages/CreateRolePage";
 import PermissionsPage from "@/features/rbac/pages/PermissionsPage";
 import RolesPage from "@/features/rbac/pages/RolesPage";
@@ -43,6 +52,22 @@ export const router = createBrowserRouter([
           {
             index: true,
             element: <>Dashboard</>,
+          },
+          {
+            path: "banners",
+            element: <BannersPage />,
+          },
+          {
+            path: "about-us",
+            element: <AboutUsPage />,
+          },
+          {
+            path: "faqs",
+            element: <FaqsPage />,
+          },
+          {
+            path: "announcements",
+            element: <AnnouncementsPage />,
           },
           {
             path: "users",
@@ -89,12 +114,32 @@ export const router = createBrowserRouter([
             element: <PermissionsPage />,
           },
           {
+            path: "payments",
+            element: <PaymentsPage />,
+          },
+          {
+            path: "subscriptions",
+            element: <SubscriptionsPage />,
+          },
+          {
+            path: "features",
+            element: <FeaturesPage />,
+          },
+          {
+            path: "plans",
+            element: <PlansPage />,
+          },
+          {
             path: "settings",
             element: <Navigate to="/settings/smtp" replace />,
           },
           {
             path: "settings/smtp",
             element: <SmtpSettingsPage />,
+          },
+          {
+            path: "settings/payment-credentials",
+            element: <PaymentCredentialsPage />,
           },
           {
             path: "audit-logs",
