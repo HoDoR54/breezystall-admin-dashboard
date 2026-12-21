@@ -14,7 +14,8 @@ React 19 / TypeScript admin dashboard (Vite 8, Tailwind v4, shadcn "base-nova" o
 
 - Entry: `src/main.tsx` → `src/app/App.tsx` → `src/app/Providers.tsx` (next-themes → TooltipProvider → RouterProvider). Router is `createBrowserRouter` in `src/app/router.tsx`; layouts are route wrappers (`AuthLayout` for `/login`, `DashboardLayout` for authenticated pages, `ProtectedRoute` as the auth gate — currently a stub).
 - **Feature folders** under `src/features/<domain>/` (`api.ts`, `hooks.ts`, `store.ts`, `components/`, `pages/`); shared infra in `src/lib/`, shared UI in `src/components/` (`ui/` primitives, `navigation/`, `theme/`). Path alias `@/` → `src/`.
-- **State split**: server state is always `@tanstack/react-query` v5 (no manual fetch state, mutations invalidate query keys); client state is `zustand` v5 (`persist` middleware → localStorage for auth tokens/user).
+- **State split**: server state is always `@tanstack/react-query` v5 (no manual fetch state, mutations invalidate query keys); client state is `zustand` v5 (`persist` middleware → localStorage for auth tokens/user). The shared `QueryClient` instance lives in `src/lib/queryClient.ts` (import it — don't create another).
+- **Route prefetching**: `src/app/routePrefetch.ts` maps route patterns (incl. `:param` segments) to `prefetchQuery` entries — default first-page params only, each gated by its required `:read` permission from the JWT. A `loader` on the `DashboardLayout` route fires it on every navigation; `NavMain` links also fire it on hover/focus. **Every new page must register a `ROUTE_PREFETCH` entry whose `queryKey` exactly matches the page's `useQuery` keys** (undefined filter fields hash identically to `{}`), otherwise prefetch silently misses the cache.
 - **Forms**: `react-hook-form` + `zod` via `@hookform/resolvers`. **Toasts**: `sonner`. **Icons**: `lucide-react`.
 
 ## Auth & API

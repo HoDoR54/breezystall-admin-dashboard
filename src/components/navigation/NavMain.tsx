@@ -19,6 +19,8 @@ import {
     SidebarSeparator,
 } from "@/components/ui/sidebar"
 
+import { prefetchForPath } from "@/app/routePrefetch"
+
 import { navigation } from "./navigation"
 
 export function NavMain() {
@@ -72,7 +74,17 @@ export function NavMain() {
                                                             <SidebarMenuSubItem key={child.title}>
                                                                 <SidebarMenuSubButton
                                                                     size="sm"
-                                                                    render={<NavLink to={child.href} />}
+                                                                    render={
+                                                                        <NavLink
+                                                                            to={child.href}
+                                                                            onMouseEnter={() =>
+                                                                                prefetchForPath(child.href)
+                                                                            }
+                                                                            onFocus={() =>
+                                                                                prefetchForPath(child.href)
+                                                                            }
+                                                                        />
+                                                                    }
                                                                     isActive={pathname === child.href}
                                                                     className="text-sm font-normal pl-3 py-3 h-full"
                                                                 >
@@ -100,7 +112,17 @@ export function NavMain() {
                                 return (
                                     <SidebarMenuItem key={item.title}>
                                         <SidebarMenuButton
-                                            render={<NavLink to={item.href!} />}
+                                            render={
+                                                <NavLink
+                                                    to={item.href!}
+                                                    onMouseEnter={() =>
+                                                        prefetchForPath(item.href!)
+                                                    }
+                                                    onFocus={() =>
+                                                        prefetchForPath(item.href!)
+                                                    }
+                                                />
+                                            }
                                             size="sm"
                                             isActive={isActive}
                                             className="text-sm font-medium pl-3 py-5"

@@ -17,6 +17,7 @@ import CreateUserPage from "@/features/users/pages/CreateUserPage";
 import UpdateUserPage from "@/features/users/pages/UpdateUserPage";
 import UsersPage from "@/features/users/pages/UsersPage";
 import ProtectedRoute from "./ProtectedRoute";
+import { prefetchForPath } from "./routePrefetch";
 
 export const router = createBrowserRouter([
   {
@@ -34,6 +35,10 @@ export const router = createBrowserRouter([
     children: [
       {
         element: <DashboardLayout />,
+        loader: ({ request }) => {
+          prefetchForPath(new URL(request.url).pathname);
+          return null;
+        },
         children: [
           {
             index: true,

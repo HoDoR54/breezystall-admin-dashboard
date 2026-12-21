@@ -101,6 +101,7 @@ Shared code goes in `src/lib/` (api client, types, utils) or `src/components/` (
 ## Patterns
 
 - **Server state**: always react-query. Mutations invalidate relevant query keys; no manual refetch state.
+- **Prefetching**: new pages register a `ROUTE_PREFETCH` entry in `src/app/routePrefetch.ts` (query keys must match the page's hooks exactly); navigation prefetch runs via the `DashboardLayout` loader and `NavMain` hover/focus — don't add ad-hoc prefetch calls in pages.
 - **Forms**: `react-hook-form` + `zod` resolver; `Input` from ui; field errors under inputs.
 - **Toasts**: `sonner` (`toast.success/error`) for mutation results and API errors — not inline banners, except login page which shows inline error.
 - **Loading**: `Skeleton` primitives matching final layout; `Button` `disabled` + spinner during mutations.
