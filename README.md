@@ -1,6 +1,6 @@
-# SCM Platform Admin Dashboard
+# BreezyStall Platform Admin Dashboard
 
-Admin dashboard for the SCM platform's **platform-side** APIs (auth, RBAC, tenants, audit) — the master-DB control plane, not the tenant-facing app. Frontend for `../scm-backend` (Spring Boot 3.5 / Java 21).
+Admin dashboard for the BreezyStall platform's **platform-side** APIs (auth, RBAC, tenants, audit) — the master-DB control plane, not the tenant-facing app. Frontend for `../breezystall-backend` (Spring Boot 3.5 / Java 21).
 
 ## Stack
 
@@ -14,7 +14,7 @@ cp .env.example .env   # set VITE_API_BASE_URL (default http://localhost:8080)
 npm run dev
 ```
 
-Backend must be running (`../scm-backend`, `make run`) — platform auth endpoints live under `/api/v1/platform/...`.
+Backend must be running (`../breezystall-backend`, `make run`) — platform auth endpoints live under `/api/v1/platform/...`.
 
 ## Commands
 

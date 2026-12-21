@@ -15,7 +15,7 @@
 
 ## Implementation decisions
 
-- **Tokens in localStorage** via zustand `persist` (`scm-auth` key). Backend is Bearer-only and JS cannot create `httpOnly` cookies, so cookie storage would be equal-insecurity with more complexity — localStorage chosen deliberately.
+- **Tokens in localStorage** via zustand `persist` (`breezystall-auth` key). Backend is Bearer-only and JS cannot create `httpOnly` cookies, so cookie storage would be equal-insecurity with more complexity — localStorage chosen deliberately.
 - **Refresh uses bare `axios`**, not the `api` instance, so it bypasses both interceptors (no recursive 401 → refresh loops). Single-flight via module-level `refreshPromise`.
 - **Retry exclusion**: `NO_RETRY_PATTERN` skips refresh-and-retry for `/platform/auth/{login,refresh,logout}` — a failed login must not trigger a refresh attempt or redirect.
 - **Proactive refresh** via `scheduleRefresh(expiresIn)` (`setTimeout` at `expiresIn − 60s`, floor 5s) called on login and `scheduleRefreshAt(expiresAt)` from `ProtectedRoute` on boot (expiry survives reloads via persisted `expiresAt`).

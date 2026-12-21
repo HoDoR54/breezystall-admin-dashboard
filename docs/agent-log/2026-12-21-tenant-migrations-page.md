@@ -26,7 +26,7 @@
 
 ## API / contract changes
 
-- Consumes backend `migration` field on tenant responses, `GET /api/v1/platform/tenants/migrations` (catalog, `tenant_migration:read`), and `GET /api/v1/platform/tenants/{id}/migrations` (per-tenant history, same permission) — all added in `scm-backend` same day.
+- Consumes backend `migration` field on tenant responses, `GET /api/v1/platform/tenants/migrations` (catalog, `tenant_migration:read`), and `GET /api/v1/platform/tenants/{id}/migrations` (per-tenant history, same permission) — all added in `breezystall-backend` same day.
 
 ## Verification performed
 

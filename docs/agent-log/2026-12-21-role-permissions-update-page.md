@@ -24,7 +24,7 @@
 
 ## API / contract changes
 
-- Consumes new `GET`/`PUT /api/v1/platform/roles/{id}/permissions` (see scm-backend log `2026-12-21-role-permissions-sync`).
+- Consumes new `GET`/`PUT /api/v1/platform/roles/{id}/permissions` (see breezystall-backend log `2026-12-21-role-permissions-sync`).
 
 ## Permissions / security changes
 

@@ -3,7 +3,7 @@
 - **Date:** 2026-12-21
 - **Feature / task:** Billing module UI — features, plans, subscriptions
 - **Agent / model:** Devin (SWE-2 Flash)
-- **Goal:** Wire the dashboard's stub Billing pages to the `scm-backend` billing API built earlier the same day.
+- **Goal:** Wire the dashboard's stub Billing pages to the `breezystall-backend` billing API built earlier the same day.
 
 ## Requirements / acceptance criteria
 
@@ -27,7 +27,7 @@
 
 ## API / contract changes
 
-- Consumes `/platform/features`, `/platform/plans` (nested `prices`/`features`), `/platform/subscriptions`, `/platform/tenants/{id}/subscription` — all added in `scm-backend` same day. Plan PUT replaces prices/features wholesale, so the form always submits full arrays.
+- Consumes `/platform/features`, `/platform/plans` (nested `prices`/`features`), `/platform/subscriptions`, `/platform/tenants/{id}/subscription` — all added in `breezystall-backend` same day. Plan PUT replaces prices/features wholesale, so the form always submits full arrays.
 - No backend changes needed.
 
 ## Permissions / security changes

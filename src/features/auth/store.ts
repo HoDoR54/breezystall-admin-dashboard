@@ -36,6 +36,6 @@ export const useAuthStore = create<AuthState>()(
                     user: null,
                 }),
         }),
-        { name: "scm-auth" }
+        { name: "breezystall-auth" }
     )
 )

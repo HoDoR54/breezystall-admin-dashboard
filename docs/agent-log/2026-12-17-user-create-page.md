@@ -9,7 +9,7 @@
 
 - Create page at `/users/new`: first name, last name, email, password, role select.
 - "New user" button on the users list, gated on `platform_user:create`.
-- Backend counterpart: `POST /api/v1/platform/users` (added in scm-backend same day).
+- Backend counterpart: `POST /api/v1/platform/users` (added in breezystall-backend same day).
 
 ## Implementation decisions
 

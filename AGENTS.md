@@ -1,6 +1,6 @@
 # AGENTS.md
 
-React 19 / TypeScript admin dashboard (Vite 8, Tailwind v4, shadcn "base-nova" on `@base-ui/react`) for the SCM platform. Talks to `scm-backend` (`../scm-backend`, Spring Boot) — backend conventions live in its `AGENTS.md`.
+React 19 / TypeScript admin dashboard (Vite 8, Tailwind v4, shadcn "base-nova" on `@base-ui/react`) for the BreezyStall platform. Talks to `breezystall-backend` (`../breezystall-backend`, Spring Boot) — backend conventions live in its `AGENTS.md`.
 
 ## Commands
 
@@ -25,7 +25,7 @@ React 19 / TypeScript admin dashboard (Vite 8, Tailwind v4, shadcn "base-nova" o
 - Tokens in localStorage via zustand persist — backend sets no cookies and JS cannot create `httpOnly` ones, so cookie storage would be equivalent-insecurity with more complexity. XSS exposure accepted for an internal admin dashboard.
 - On any 401: try `/refresh` once, retry original request; refresh 401 → clear tokens → `/login`. Schedule proactive refresh at `expiresIn − 60s`.
 - Permissions are baked into the JWT at issue time — RBAC changes propagate only on refresh (~15 min). `/me` returns the claim snapshot, not live DB state. After mutating roles, tell the user and refresh own session.
-- **Platform user management** exists at `/platform/users` (create/list/get/update/suspend/delete, `platform_user:*` perms; create page at `/users/new`). There is **no password-reset endpoint** for platform users. See `PlatformUserController` in `scm-backend` for the contract.
+- **Platform user management** exists at `/platform/users` (create/list/get/update/suspend/delete, `platform_user:*` perms; create page at `/users/new`). There is **no password-reset endpoint** for platform users. See `PlatformUserController` in `breezystall-backend` for the contract.
 - `system:true` roles can't be updated/deleted (backend 500s); duplicate role names and deleting in-use roles also 500 — check client-side, hide actions in UI.
 
 ## UI conventions
@@ -43,7 +43,7 @@ Full design system doc: `docs/design-system.md` — read it before building UI. 
 
 ## Known gaps
 
-- Billing module implemented at `/features`, `/plans` (+ `/plans/new`, `/plans/:id/edit`), `/subscriptions` — consumes the `scm-backend` billing API (`feature:*`, `plan:*`, `subscription:*` perms). `/payments` and `/settings/payment-credentials` are "Coming soon" placeholders pending MMQR.
+- Billing module implemented at `/features`, `/plans` (+ `/plans/new`, `/plans/:id/edit`), `/subscriptions` — consumes the `breezystall-backend` billing API (`feature:*`, `plan:*`, `subscription:*` perms). `/payments` and `/settings/payment-credentials` are "Coming soon" placeholders pending MMQR.
 - Auth module implemented (`src/features/auth/` + `src/lib/api.ts` interceptors) but not yet verified against a running backend.
 - Tenant module is implemented at `/tenants` (list/create/edit plus suspend, reactivate, and migrate actions). Route/nav items still are not permission-filtered; tenant actions are gated with `<Can>`.
 - `ProtectedRoute` accepts an optional `permission` prop and `<Can>`/`useHasPermission` exist in `features/auth/hooks.ts`, but no route uses them yet.

@@ -1,4 +1,4 @@
-# Design System — SCM Platform Admin Dashboard
+# Design System — BreezyStall Platform Admin Dashboard
 
 Single source of truth for UI conventions. Read this before building any feature.
 Backend API contract lives in `BACKEND_API.md` (currently scoped to the platform tenant module).
@@ -69,13 +69,13 @@ Two layouts, both in `src/layouts/`:
 
 - **`DashboardLayout`** (authenticated): `SidebarProvider` > `AppSidebar` + `SidebarInset` containing `Header` and `<main className="flex-1 p-6">`.
   - `Header`: `h-16`, `border-b`, `px-6`, `justify-between` — `SidebarTrigger` on the left, `ThemeToggle` on the right. No page title/breadcrumbs yet.
-  - `AppSidebar`: `SidebarHeader` holds the **brand block** (`px-2 py-2` > logo + `SCM` wordmark); `SidebarContent` renders `NavMain`; `SidebarFooter` holds `NavUser`.
+  - `AppSidebar`: `SidebarHeader` holds the **brand block** (`px-2 py-2` > logo + `BreezyStall` wordmark); `SidebarContent` renders `NavMain`; `SidebarFooter` holds `NavUser`.
   - `NavMain` (`navigation.ts` config): sections separated by `SidebarSeparator`; group labels are `text-[11px] font-medium uppercase tracking-wide text-muted-foreground/70`; leaf items are `SidebarMenuButton size="sm"` with `text-sm font-medium`, icon `h-4 w-4`, active state via `isActive`; items with children are `Collapsible` groups (`ChevronRight` rotates on open, sub-items `pl-3 py-3`).
 - **`AuthLayout`** (`/login` etc.): `relative flex min-h-screen items-center justify-center p-6` with `ThemeToggle` pinned `absolute top-4 right-4` — auth pages get the same theme toggle as the dashboard header.
 
 ### Branding & logo rule
 
-- Brand = theme-aware logo + bold `SCM` wordmark. **Always use `src/components/Brand.tsx` (`<Logo>`/`<Brand>`)** — never import the PNGs directly.
+- Brand = theme-aware logo + bold `BreezyStall` wordmark. **Always use `src/components/Brand.tsx` (`<Logo>`/`<Brand>`)** — never import the PNGs directly.
 - Two assets: `logo-dark.png` is the dark artwork shown on **light** backgrounds (`dark:hidden`); `logo.png` is the light artwork shown on **dark** backgrounds (`hidden dark:block`). Default logo size in the sidebar is `h-8 w-8`; auth pages may go larger (`h-12 w-12`).
 
 ### Page content conventions
@@ -116,7 +116,7 @@ Shared code goes in `src/lib/` (api client, types, utils) or `src/components/` (
 ## Auth module
 
 - Implemented in `src/features/auth/` (`api.ts`, `store.ts`, `hooks.ts`, `LoginPage.tsx`) + `src/lib/api.ts` (axios instance, interceptors) + `src/lib/types.ts` (envelope/error types).
-- Tokens (access ~15min JWT, refresh ~7d) in zustand `persist` → localStorage (`scm-auth` key).
+- Tokens (access ~15min JWT, refresh ~7d) in zustand `persist` → localStorage (`breezystall-auth` key).
 - Axios: request interceptor adds `Bearer`; response interceptor on 401 → single-flight `/refresh` (deduped via module-level promise, refresh call uses bare axios to avoid recursion) → retry once → on failure clear store + redirect `/login`. Public auth endpoints (`login`/`refresh`/`logout`) are excluded from retry.
 - Proactive refresh: `scheduleRefresh(expiresIn)` / `scheduleRefreshAt(expiresAt)` set a `setTimeout` at `expiresIn − 60s`; called on login and from `ProtectedRoute` on boot.
 - `ProtectedRoute` redirects to `/login` without a token, hydrates `user` via `/me` only when missing from the persisted store, accepts an optional `permission` prop; `<Can>` + `useHasPermission` in `features/auth/hooks.ts`.
