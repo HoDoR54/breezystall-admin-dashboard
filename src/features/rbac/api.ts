@@ -52,6 +52,18 @@ export const rolesApi = {
             .put<ApiResponse<PlatformRole>>(`/platform/roles/${id}`, body)
             .then((res) => res.data.data),
 
+    getPermissions: (id: string) =>
+        api
+            .get<ApiResponse<string[]>>(`/platform/roles/${id}/permissions`)
+            .then((res) => res.data.data),
+
+    syncPermissions: (id: string, permissionIds: string[]) =>
+        api
+            .put<ApiResponse<string[]>>(`/platform/roles/${id}/permissions`, {
+                permissionIds,
+            })
+            .then((res) => res.data.data),
+
     remove: (id: string) => api.delete(`/platform/roles/${id}`),
 }
 

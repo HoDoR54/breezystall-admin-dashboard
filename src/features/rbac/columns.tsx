@@ -71,7 +71,12 @@ export function createRoleColumns({
         header: () => null,
         cell: ({ row }) => (
             <div className="flex items-center justify-end">
-                <Can permission="platform_role:update">
+                <Can
+                    permission={[
+                        "platform_role:update",
+                        "platform_role:manage_permissions",
+                    ]}
+                >
                     <Tooltip>
                         <TooltipTrigger
                             render={

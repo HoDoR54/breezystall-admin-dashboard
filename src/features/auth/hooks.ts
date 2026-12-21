@@ -37,9 +37,10 @@ export function usePermissions(): string[] {
     return useAuthStore((s) => s.user?.permissions ?? [])
 }
 
-export function useHasPermission(permission: string): boolean {
+export function useHasPermission(permission: string | string[]): boolean {
     const permissions = usePermissions()
-    return permissions.includes(permission)
+    const required = Array.isArray(permission) ? permission : [permission]
+    return required.every((p) => permissions.includes(p))
 }
 
 export function Can({
@@ -47,7 +48,7 @@ export function Can({
     children,
     fallback = null,
 }: {
-    permission: string
+    permission: string | string[]
     children: ReactNode
     fallback?: ReactNode
 }) {

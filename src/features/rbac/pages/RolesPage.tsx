@@ -86,7 +86,12 @@ export default function RolesPage() {
                         Platform roles and their permissions
                     </p>
                 </div>
-                <Can permission="platform_role:create">
+                <Can
+                    permission={[
+                        "platform_role:create",
+                        "platform_role:manage_permissions",
+                    ]}
+                >
                     <Button render={<Link to="/roles/new" />}>
                         <Plus />
                         New role

@@ -43,6 +43,34 @@ export function useUpdateRole() {
     })
 }
 
+export function useRolePermissions(
+    id: string | undefined,
+    enabled = true
+) {
+    return useQuery({
+        queryKey: ["roles", "permissions", id],
+        queryFn: () => rolesApi.getPermissions(id as string),
+        enabled: id !== undefined && enabled,
+    })
+}
+
+export function useSyncRolePermissions() {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: ({
+            id,
+            permissionIds,
+        }: {
+            id: string
+            permissionIds: string[]
+        }) => rolesApi.syncPermissions(id, permissionIds),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["roles"] })
+        },
+    })
+}
+
 export function useDeleteRole() {
     const queryClient = useQueryClient()
 
