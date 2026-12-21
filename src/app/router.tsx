@@ -10,7 +10,6 @@ import RolesPage from "@/features/rbac/pages/RolesPage";
 import UpdateRolePage from "@/features/rbac/pages/UpdateRolePage";
 import SmtpSettingsPage from "@/features/settings/pages/SmtpSettingsPage";
 import CreateTenantPage from "@/features/tenants/pages/CreateTenantPage";
-import TenantDetailPage from "@/features/tenants/pages/TenantDetailPage";
 import TenantMigrationsPage from "@/features/tenants/pages/TenantMigrationsPage";
 import TenantsPage from "@/features/tenants/pages/TenantsPage";
 import UpdateTenantPage from "@/features/tenants/pages/UpdateTenantPage";
@@ -63,10 +62,6 @@ export const router = createBrowserRouter([
           {
             path: "tenants/migrations",
             element: <TenantMigrationsPage />,
-          },
-          {
-            path: "tenants/:id",
-            element: <TenantDetailPage />,
           },
           {
             path: "tenants/:id/edit",

@@ -2,7 +2,6 @@ import { createColumnHelper } from "@tanstack/react-table"
 import {
   CirclePause,
   CirclePlay,
-  Eye,
   MoreVertical,
   Pencil,
   RefreshCw,
@@ -44,7 +43,6 @@ const stickyActionsClassName =
 export type TenantAction = "suspend" | "unsuspend" | "migrate"
 
 interface TenantColumnActions {
-  onView: (tenant: Tenant) => void
   onUpdate: (tenant: Tenant) => void
   onAction: (tenant: Tenant, action: TenantAction) => void
 }
@@ -64,7 +62,6 @@ function statusBadge(status: TenantStatus) {
 }
 
 export function createTenantColumns({
-  onView,
   onUpdate,
   onAction,
 }: TenantColumnActions) {
@@ -92,23 +89,6 @@ export function createTenantColumns({
           className="flex items-center justify-end"
           onClick={(event) => event.stopPropagation()}
         >
-          <Can permission="tenant:read">
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="View tenant"
-                    onClick={() => onView(row.original)}
-                  />
-                }
-              >
-                <Eye className="size-4" />
-              </TooltipTrigger>
-              <TooltipContent>View</TooltipContent>
-            </Tooltip>
-          </Can>
           <Can permission="tenant:update">
             <Tooltip>
               <TooltipTrigger
@@ -174,8 +154,11 @@ export function createTenantColumns({
 
 export function createMigrationCatalogColumns() {
   return catalogColumnHelper.columns([
-    catalogColumnHelper.accessor("version", {
+    catalogColumnHelper.accessor((row) => row.version ?? undefined, {
+      id: "version",
       header: "Version",
+      sortFn: "alphanumeric",
+      sortUndefined: "last",
       cell: ({ row }) =>
         row.original.version ? (
           <span className="font-mono text-xs">
@@ -187,16 +170,12 @@ export function createMigrationCatalogColumns() {
     }),
     catalogColumnHelper.accessor("description", {
       header: "Description",
+      enableSorting: false,
       cell: ({ row }) => row.original.description ?? "—",
-    }),
-    catalogColumnHelper.accessor("type", {
-      header: "Type",
-      cell: ({ row }) => (
-        <Badge variant="outline">{row.original.type ?? "—"}</Badge>
-      ),
     }),
     catalogColumnHelper.accessor("script", {
       header: "Script",
+      enableSorting: false,
       cell: ({ row }) =>
         row.original.script ? (
           <code className="rounded bg-muted px-1.5 py-0.5 text-xs">

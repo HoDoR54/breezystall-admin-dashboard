@@ -29,11 +29,16 @@ function uniqueValues(group: AuditRequestGroup, pick: (item: AuditRequestGroup["
     return [...new Set(group.items.map(pick))]
 }
 
+function failedCount(group: AuditRequestGroup) {
+    return group.items.filter((item) => !item.success).length
+}
+
 export function auditColumns(onViewRequest: (requestId: string) => void) {
     return columnHelper.columns([
-        columnHelper.display({
+        columnHelper.accessor((row) => latestItem(row)?.createdAt, {
             id: "latestAt",
             header: "Latest activity",
+            sortUndefined: "last",
             cell: ({ row }) => {
                 const latest = latestItem(row.original)
                 return latest
@@ -41,9 +46,9 @@ export function auditColumns(onViewRequest: (requestId: string) => void) {
                     : "—"
             },
         }),
-        columnHelper.display({
-            id: "requestId",
+        columnHelper.accessor("requestId", {
             header: "Request",
+            enableSorting: false,
             cell: ({ row }) => (
                 <Button
                     variant="ghost"
@@ -59,38 +64,46 @@ export function auditColumns(onViewRequest: (requestId: string) => void) {
                 </Button>
             ),
         }),
-        columnHelper.display({
+        columnHelper.accessor((row) => row.items.length, {
             id: "items",
             header: "Items",
             cell: ({ row }) => (
                 <Badge variant="secondary">{row.original.items.length}</Badge>
             ),
         }),
-        columnHelper.display({
-            id: "actions",
-            header: "Actions",
-            cell: ({ row }) => (
-                <span className="line-clamp-2 max-w-56 font-mono text-xs">
-                    {uniqueValues(row.original, (item) => item.action).join(", ")}
-                </span>
-            ),
-        }),
-        columnHelper.display({
-            id: "resources",
-            header: "Resources",
-            cell: ({ row }) => (
-                <span className="line-clamp-2 max-w-56 font-mono text-xs">
-                    {uniqueValues(row.original, (item) => item.resource).join(", ")}
-                </span>
-            ),
-        }),
-        columnHelper.display({
+        columnHelper.accessor(
+            (row) =>
+                uniqueValues(row, (item) => item.action).join(", "),
+            {
+                id: "actions",
+                header: "Actions",
+                enableSorting: false,
+                cell: ({ row }) => (
+                    <span className="line-clamp-2 max-w-56 font-mono text-xs">
+                        {uniqueValues(row.original, (item) => item.action).join(", ")}
+                    </span>
+                ),
+            }
+        ),
+        columnHelper.accessor(
+            (row) =>
+                uniqueValues(row, (item) => item.resource).join(", "),
+            {
+                id: "resources",
+                header: "Resources",
+                enableSorting: false,
+                cell: ({ row }) => (
+                    <span className="line-clamp-2 max-w-56 font-mono text-xs">
+                        {uniqueValues(row.original, (item) => item.resource).join(", ")}
+                    </span>
+                ),
+            }
+        ),
+        columnHelper.accessor((row) => failedCount(row), {
             id: "status",
             header: "Status",
             cell: ({ row }) => {
-                const failed = row.original.items.filter(
-                    (item) => !item.success
-                ).length
+                const failed = failedCount(row.original)
                 if (failed === 0) {
                     return (
                         <Badge className="border-success/30 bg-success/10 text-success">
@@ -107,9 +120,10 @@ export function auditColumns(onViewRequest: (requestId: string) => void) {
                 )
             },
         }),
-        columnHelper.display({
+        columnHelper.accessor((row) => latestItem(row)?.description, {
             id: "description",
             header: "Latest description",
+            enableSorting: false,
             cell: ({ row }) => (
                 <span className="line-clamp-2 max-w-64">
                     {latestItem(row.original)?.description ?? "—"}

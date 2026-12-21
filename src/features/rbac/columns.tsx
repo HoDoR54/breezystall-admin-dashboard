@@ -1,15 +1,14 @@
 import { createColumnHelper } from "@tanstack/react-table"
-import { MoreVertical, Pencil, Trash2 } from "lucide-react"
+import { Pencil, Trash2 } from "lucide-react"
 
 import type { DataTableFeatures } from "@/components/data-table"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 import type { PlatformPermission, PlatformRole } from "./api"
 import { Can } from "@/features/auth/hooks"
@@ -20,7 +19,7 @@ const permissionColumnHelper =
     createColumnHelper<DataTableFeatures, PlatformPermission>()
 
 const stickyActionsClassName =
-    "sticky right-0 border-l bg-background group-hover/row:bg-muted/50"
+    "sticky right-0 w-px whitespace-nowrap border-l bg-background group-hover/row:bg-muted/50"
 
 interface RoleColumnActions {
     onUpdate: (role: PlatformRole) => void
@@ -40,6 +39,7 @@ export function createRoleColumns({
     }),
     roleColumnHelper.accessor("description", {
         header: "Description",
+        enableSorting: false,
         cell: ({ row }) => (
             <span className="text-muted-foreground">
                 {row.original.description ?? "—"}
@@ -70,40 +70,45 @@ export function createRoleColumns({
         id: "actions",
         header: () => null,
         cell: ({ row }) => (
-            <DropdownMenu>
-                <DropdownMenuTrigger
-                    render={
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label="Role actions"
-                        />
-                    }
-                >
-                    <MoreVertical className="size-4" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                    <Can permission="platform_role:update">
-                        <DropdownMenuItem
-                            disabled={row.original.system}
-                            onClick={() => onUpdate(row.original)}
+            <div className="flex items-center justify-end">
+                <Can permission="platform_role:update">
+                    <Tooltip>
+                        <TooltipTrigger
+                            render={
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label="Edit role"
+                                    disabled={row.original.system}
+                                    onClick={() => onUpdate(row.original)}
+                                />
+                            }
                         >
-                            <Pencil />
-                            Update
-                        </DropdownMenuItem>
-                    </Can>
-                    <Can permission="platform_role:delete">
-                        <DropdownMenuItem
-                            variant="destructive"
-                            disabled={row.original.system}
-                            onClick={() => onDelete(row.original)}
+                            <Pencil className="size-4" />
+                        </TooltipTrigger>
+                        <TooltipContent>Edit</TooltipContent>
+                    </Tooltip>
+                </Can>
+                <Can permission="platform_role:delete">
+                    <Tooltip>
+                        <TooltipTrigger
+                            render={
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label="Delete role"
+                                    disabled={row.original.system}
+                                    className="text-destructive hover:bg-destructive/10"
+                                    onClick={() => onDelete(row.original)}
+                                />
+                            }
                         >
-                            <Trash2 />
-                            Delete
-                        </DropdownMenuItem>
-                    </Can>
-                </DropdownMenuContent>
-            </DropdownMenu>
+                            <Trash2 className="size-4" />
+                        </TooltipTrigger>
+                        <TooltipContent>Delete</TooltipContent>
+                    </Tooltip>
+                </Can>
+            </div>
         ),
         meta: { className: stickyActionsClassName },
     }),
@@ -121,12 +126,15 @@ export const permissionColumns = permissionColumnHelper.columns([
     }),
     permissionColumnHelper.accessor("resource", {
         header: "Resource",
+        enableSorting: false,
     }),
     permissionColumnHelper.accessor("action", {
         header: "Action",
+        enableSorting: false,
     }),
     permissionColumnHelper.accessor("description", {
         header: "Description",
+        enableSorting: false,
         cell: ({ row }) => (
             <span className="text-muted-foreground">
                 {row.original.description ?? "—"}

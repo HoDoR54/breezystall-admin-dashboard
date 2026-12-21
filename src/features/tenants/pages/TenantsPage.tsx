@@ -82,7 +82,6 @@ export default function TenantsPage() {
   const columns = useMemo(
     () =>
       createTenantColumns({
-        onView: (tenant) => navigate(`/tenants/${tenant.id}`),
         onUpdate: (tenant) => navigate(`/tenants/${tenant.id}/edit`),
         onAction: handleAction,
       }),

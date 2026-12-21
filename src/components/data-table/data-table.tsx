@@ -4,6 +4,7 @@ import {
     type ColumnDef,
     type RowData,
 } from "@tanstack/react-table"
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react"
 
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -27,6 +28,16 @@ function columnClassName(
 ): string | undefined {
     return (column.columnDef.meta as { className?: string } | undefined)
         ?.className
+}
+
+function SortIndicator({ sorted }: { sorted: false | "asc" | "desc" }) {
+    if (sorted === "asc") {
+        return <ArrowUp className="size-3.5" />
+    }
+    if (sorted === "desc") {
+        return <ArrowDown className="size-3.5" />
+    }
+    return <ArrowUpDown className="size-3.5 opacity-40" />
 }
 
 export interface DataTableProps<TData extends RowData> {
@@ -83,7 +94,25 @@ export function DataTable<TData extends RowData>({
                                             header.column
                                         )}
                                     >
-                                        {header.isPlaceholder ? null : (
+                                        {header.isPlaceholder ? null : header
+                                            .column.getCanSort() ? (
+                                            <button
+                                                type="button"
+                                                className="inline-flex cursor-pointer items-center gap-1 select-none"
+                                                onClick={
+                                                    header.column
+                                                        .getToggleSortingHandler()
+                                                }
+                                            >
+                                                <FlexRender header={header} />
+                                                <SortIndicator
+                                                    sorted={
+                                                        header.column
+                                                            .getIsSorted()
+                                                    }
+                                                />
+                                            </button>
+                                        ) : (
                                             <FlexRender header={header} />
                                         )}
                                     </TableHead>
