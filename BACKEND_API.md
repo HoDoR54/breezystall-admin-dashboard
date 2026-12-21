@@ -42,11 +42,35 @@ All endpoints require a platform access token (`Authorization: Bearer <accessTok
   "contactPhone": "+959123456789",
   "databaseName": "tenant_acme_school",
   "createdAt": "2026-12-18T10:15:30",
-  "updatedAt": "2026-12-18T10:15:30"
+  "updatedAt": "2026-12-18T10:15:30",
+  "migration": {
+    "lastMigrationId": "4",
+    "lastMigration": "tenant password reset tokens",
+    "lastMigratedAt": "2026-12-18T10:15:31",
+    "behindBy": 0,
+    "appliedCount": 4,
+    "totalCount": 4,
+    "state": "UP_TO_DATE"
+  }
 }
 ```
 
 `slug` and `databaseName` are immutable after creation. `contactPhone` may be `null`.
+
+`migration` summarizes the tenant database's Flyway state (see "Tenant migration status" below). It is computed live per tenant — each tenant response costs one extra query against that tenant's database, so the paginated list makes one Flyway `info()` call per row.
+
+## Tenant migration status
+
+`migration.state` is one of:
+
+| state | Meaning |
+|---|---|
+| `UP_TO_DATE` | All known tenant migrations applied (`behindBy` = 0) |
+| `PENDING_MIGRATIONS` | `behindBy` tenant migrations not yet applied — run `POST /{id}/migrate` |
+| `FAILED` | At least one migration is in Flyway `FAILED` state |
+| `UNAVAILABLE` | Tenant database missing or unreachable; all migration fields are `null`/0 |
+
+`lastMigrationId`/`lastMigration`/`lastMigratedAt` describe the most recently applied migration (`null` when none applied or state is `UNAVAILABLE`). `behindBy` is the pending-migration count; `appliedCount`/`totalCount` cover applied vs. all known migrations.
 
 ## Create tenant
 
@@ -123,6 +147,51 @@ Runs pending tenant Flyway migrations for the tenant's `databaseName`. It is ide
 
 Errors: `404 TENANT_NOT_FOUND`; `500 INTERNAL_SERVER_ERROR` when the database cannot be reached or migrated.
 
+## Tenant migration catalog
+
+`GET /api/v1/platform/tenants/migrations` — permission `tenant_migration:read`
+
+Returns `200` → `data: MigrationCatalogEntry[]` — every tenant schema migration script on the classpath (`db/migration/tenant`), sorted by version. **No database is contacted and no per-tenant state is included** — this is the catalog all tenant databases migrate towards.
+
+```json
+[
+  {
+    "version": "1",
+    "description": "create tenant rbac tables",
+    "type": "SQL",
+    "script": "V1__create_tenant_rbac_tables.sql"
+  }
+]
+```
+
+- `version` is `null` for repeatable (`R__`) migrations.
+- `description` has underscores replaced by spaces, matching `flyway_schema_history`.
+- Errors: `403 ACCESS_DENIED` without `tenant_migration:read`.
+
+## List tenant database migrations
+
+`GET /api/v1/platform/tenants/{id}/migrations` — permission `tenant_migration:read`
+
+Returns `200` → `data: TenantMigration[]`, the tenant database's full Flyway migration list ordered by installed rank:
+
+```json
+[
+  {
+    "version": "4",
+    "description": "tenant password reset tokens",
+    "type": "SQL",
+    "state": "SUCCESS",
+    "installedRank": 4,
+    "installedOn": "2026-12-18T10:15:31",
+    "executionTime": 12
+  }
+]
+```
+
+- `version`/`description`/`type`/`state`/`installedRank`/`installedOn`/`executionTime` may be `null` for pending entries (`state` = `PENDING`, `installedOn`/`installedRank`/`executionTime` unset until applied).
+- `state` is a Flyway `MigrationState` name: `SUCCESS`, `PENDING`, `FAILED`, `OUT_OF_ORDER`, etc.
+- Errors: `404 TENANT_NOT_FOUND`; `500 INTERNAL_SERVER_ERROR` when the tenant database cannot be reached (unlike the embedded `migration` summary, this endpoint does not degrade gracefully — an empty list would be indistinguishable from "no migrations").
+
 ## Permissions
 
 | Permission | Endpoints |
@@ -132,5 +201,6 @@ Errors: `404 TENANT_NOT_FOUND`; `500 INTERNAL_SERVER_ERROR` when the database ca
 | `tenant:update` | `PUT /{id}` |
 | `tenant:suspend` | `PATCH /{id}/suspend`, `PATCH /{id}/unsuspend` |
 | `tenant:migrate` | `POST /{id}/migrate` |
+| `tenant_migration:read` | `GET /migrations`, `GET /{id}/migrations` |
 
 There is no tenant delete endpoint.

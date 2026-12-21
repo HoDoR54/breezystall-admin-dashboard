@@ -18,6 +18,7 @@ import { ApiError } from "@/lib/types"
 import { toastApiError, toastSuccess } from "@/lib/toast"
 
 import type { Tenant } from "../api"
+import { TenantDetailDialog } from "../components/TenantDetailDialog"
 import { createTenantColumns, type TenantAction } from "../columns"
 import {
   useMigrateTenant,
@@ -64,6 +65,7 @@ export default function TenantsPage() {
     tenant: Tenant
     action: TenantAction
   } | null>(null)
+  const [selectedTenant, setSelectedTenant] = useState<Tenant | null>(null)
 
   const tenantsQuery = useTenants({ page, size })
   const suspendTenant = useSuspendTenant()
@@ -80,6 +82,7 @@ export default function TenantsPage() {
   const columns = useMemo(
     () =>
       createTenantColumns({
+        onView: (tenant) => navigate(`/tenants/${tenant.id}`),
         onUpdate: (tenant) => navigate(`/tenants/${tenant.id}/edit`),
         onAction: handleAction,
       }),
@@ -200,6 +203,7 @@ export default function TenantsPage() {
           data={filteredTenants}
           isLoading={tenantsQuery.isPending}
           getRowId={(tenant) => tenant.id}
+          onRowClick={setSelectedTenant}
           emptyMessage={
             hasFilters
               ? "No tenants match the current filters."
@@ -219,6 +223,11 @@ export default function TenantsPage() {
           }
         />
       )}
+
+      <TenantDetailDialog
+        tenant={selectedTenant}
+        onClose={() => setSelectedTenant(null)}
+      />
 
       <ConfirmDialog
         open={actionTarget !== null}

@@ -1,5 +1,6 @@
 import {
     Building2,
+    History,
     KeyRound,
     LayoutDashboard,
     ScrollText,
@@ -19,6 +20,8 @@ export interface NavItem {
     href?: string
     icon: LucideIcon
     children?: NavChild[]
+    /** Path prefixes that must NOT mark this item active (sibling pages sharing the href prefix). */
+    excludePaths?: string[]
 }
 
 export interface NavSection {
@@ -33,7 +36,15 @@ export const navigation: NavSection[] = [
     },
     {
         title: "Tenants",
-        items: [{ title: "Tenants", href: "/tenants", icon: Building2 }],
+        items: [
+            {
+                title: "Tenants",
+                href: "/tenants",
+                icon: Building2,
+                excludePaths: ["/tenants/migrations"],
+            },
+            { title: "Migrations", href: "/tenants/migrations", icon: History },
+        ],
     },
     {
         title: "Access Control",

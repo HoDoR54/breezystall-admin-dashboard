@@ -3,6 +3,39 @@ import type { ApiResponse, PageParams, PageResponse } from "@/lib/types"
 
 export type TenantStatus = "ACTIVE" | "INACTIVE" | "SUSPENDED"
 
+export type TenantMigrationState =
+  | "UP_TO_DATE"
+  | "PENDING_MIGRATIONS"
+  | "FAILED"
+  | "UNAVAILABLE"
+
+export interface TenantMigrationStatus {
+  lastMigrationId: string | null
+  lastMigration: string | null
+  lastMigratedAt: string | null
+  behindBy: number
+  appliedCount: number
+  totalCount: number
+  state: TenantMigrationState
+}
+
+export interface TenantMigrationCatalogEntry {
+  version: string | null
+  description: string | null
+  type: string | null
+  script: string | null
+}
+
+export interface TenantMigration {
+  version: string | null
+  description: string | null
+  type: string | null
+  state: string | null
+  installedRank: number | null
+  installedOn: string | null
+  executionTime: number | null
+}
+
 export interface Tenant {
   id: string
   name: string
@@ -13,6 +46,7 @@ export interface Tenant {
   databaseName: string
   createdAt: string
   updatedAt: string
+  migration: TenantMigrationStatus
 }
 
 export interface TenantRootUser {
@@ -66,5 +100,17 @@ export const tenantsApi = {
   migrate: (id: string) =>
     api
       .post<ApiResponse<Tenant>>(`/platform/tenants/${id}/migrate`)
+      .then((res) => res.data.data),
+
+  getMigrationCatalog: () =>
+    api
+      .get<ApiResponse<TenantMigrationCatalogEntry[]>>(
+        "/platform/tenants/migrations"
+      )
+      .then((res) => res.data.data),
+
+  getMigrations: (id: string) =>
+    api
+      .get<ApiResponse<TenantMigration[]>>(`/platform/tenants/${id}/migrations`)
       .then((res) => res.data.data),
 }

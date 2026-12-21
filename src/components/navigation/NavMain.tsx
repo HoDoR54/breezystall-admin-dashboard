@@ -91,7 +91,11 @@ export function NavMain() {
                                 const isActive =
                                     item.href === "/"
                                         ? pathname === "/"
-                                        : pathname.startsWith(item.href!)
+                                        : pathname.startsWith(item.href!) &&
+                                          !(item.excludePaths ?? []).some(
+                                              (excluded) =>
+                                                  pathname.startsWith(excluded)
+                                          )
 
                                 return (
                                     <SidebarMenuItem key={item.title}>

@@ -65,6 +65,21 @@ export function useUnsuspendTenant() {
   })
 }
 
+export function useMigrationCatalog() {
+  return useQuery({
+    queryKey: ["tenants", "migration-catalog"],
+    queryFn: () => tenantsApi.getMigrationCatalog(),
+  })
+}
+
+export function useTenantMigrations(id: string | undefined) {
+  return useQuery({
+    queryKey: ["tenants", "migrations", id],
+    queryFn: () => tenantsApi.getMigrations(id as string),
+    enabled: id !== undefined,
+  })
+}
+
 export function useMigrateTenant() {
   const queryClient = useQueryClient()
 
