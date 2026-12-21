@@ -7,11 +7,13 @@ import AnnouncementsPage from "@/features/content/pages/AnnouncementsPage";
 import BannersPage from "@/features/content/pages/BannersPage";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import FaqsPage from "@/features/content/pages/FaqsPage";
+import CreatePlanPage from "@/features/billing/pages/CreatePlanPage";
 import FeaturesPage from "@/features/billing/pages/FeaturesPage";
 import LoginPage from "@/features/auth/LoginPage";
 import PaymentCredentialsPage from "@/features/settings/pages/PaymentCredentialsPage";
 import PaymentsPage from "@/features/billing/pages/PaymentsPage";
 import PlansPage from "@/features/billing/pages/PlansPage";
+import UpdatePlanPage from "@/features/billing/pages/UpdatePlanPage";
 import SubscriptionsPage from "@/features/billing/pages/SubscriptionsPage";
 import CreateRolePage from "@/features/rbac/pages/CreateRolePage";
 import PermissionsPage from "@/features/rbac/pages/PermissionsPage";
@@ -128,6 +130,14 @@ export const router = createBrowserRouter([
           {
             path: "plans",
             element: <PlansPage />,
+          },
+          {
+            path: "plans/new",
+            element: <CreatePlanPage />,
+          },
+          {
+            path: "plans/:id/edit",
+            element: <UpdatePlanPage />,
           },
           {
             path: "settings",

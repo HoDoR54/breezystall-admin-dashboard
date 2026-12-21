@@ -1,5 +1,6 @@
 import { useAuthStore } from "@/features/auth/store"
 import { auditApi } from "@/features/audit/api"
+import { featuresApi, plansApi, subscriptionsApi } from "@/features/billing/api"
 import { mailSettingsApi } from "@/features/settings/api"
 import { permissionsApi, rolesApi } from "@/features/rbac/api"
 import { tenantsApi } from "@/features/tenants/api"
@@ -67,6 +68,26 @@ const mailSettings = entry(
     () => mailSettingsApi.get(),
     "platform_setting:read"
 )
+const featuresList = entry(
+    ["features", LIST_PARAMS],
+    () => featuresApi.getAll(LIST_PARAMS),
+    "feature:read"
+)
+const featureCatalog = entry(
+    ["features", ALL_PARAMS],
+    () => featuresApi.getAll(ALL_PARAMS),
+    "feature:read"
+)
+const plansList = entry(
+    ["plans", LIST_PARAMS],
+    () => plansApi.getAll(LIST_PARAMS),
+    "plan:read"
+)
+const subscriptionsList = entry(
+    ["subscriptions", LIST_PARAMS],
+    () => subscriptionsApi.getAll(LIST_PARAMS),
+    "subscription:read"
+)
 
 const ROUTE_PREFETCH: Record<string, PrefetchEntry[]> = {
     "/users": [usersList, rolesAll],
@@ -78,6 +99,11 @@ const ROUTE_PREFETCH: Record<string, PrefetchEntry[]> = {
     "/roles/new": [rolesAll, permissionsAll],
     "/roles/:id/edit": [rolesAll, permissionsAll],
     "/permissions": [permissionsAll],
+    "/features": [featuresList],
+    "/plans": [plansList],
+    "/plans/new": [featureCatalog],
+    "/plans/:id/edit": [featureCatalog],
+    "/subscriptions": [subscriptionsList],
     "/settings/smtp": [mailSettings],
     "/audit-logs": [auditLogs, auditResources],
 }

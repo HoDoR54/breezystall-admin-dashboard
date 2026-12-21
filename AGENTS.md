@@ -43,6 +43,7 @@ Full design system doc: `docs/design-system.md` — read it before building UI. 
 
 ## Known gaps
 
+- Billing module implemented at `/features`, `/plans` (+ `/plans/new`, `/plans/:id/edit`), `/subscriptions` — consumes the `scm-backend` billing API (`feature:*`, `plan:*`, `subscription:*` perms). `/payments` and `/settings/payment-credentials` are "Coming soon" placeholders pending MMQR.
 - Auth module implemented (`src/features/auth/` + `src/lib/api.ts` interceptors) but not yet verified against a running backend.
 - Tenant module is implemented at `/tenants` (list/create/edit plus suspend, reactivate, and migrate actions). Route/nav items still are not permission-filtered; tenant actions are gated with `<Can>`.
 - `ProtectedRoute` accepts an optional `permission` prop and `<Can>`/`useHasPermission` exist in `features/auth/hooks.ts`, but no route uses them yet.
