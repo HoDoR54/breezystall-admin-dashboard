@@ -59,7 +59,7 @@ export default function UpdateUserPage() {
     control,
     reset,
     setError,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<UpdateUserFormValues>({
     resolver: zodResolver(updateUserSchema),
     defaultValues: {
@@ -263,7 +263,10 @@ export default function UpdateUserPage() {
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={updateUser.isPending}>
+              <Button
+                type="submit"
+                disabled={updateUser.isPending || !isDirty}
+              >
                 {updateUser.isPending && <Loader2 className="animate-spin" />}
                 Save changes
               </Button>

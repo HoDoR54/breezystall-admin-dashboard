@@ -140,7 +140,7 @@ export default function UpdateRolePage() {
         control,
         reset,
         setError,
-        formState: { errors },
+        formState: { errors, isDirty },
     } = useForm<UpdateRoleFormValues>({
         resolver: zodResolver(updateRoleSchema),
         defaultValues: { name: "", description: "", status: "active" },
@@ -192,6 +192,13 @@ export default function UpdateRolePage() {
         setSelectedOverride(setGroupSelected([id], checked, selected))
 
     const isSubmitting = updateRole.isPending || syncPermissions.isPending
+
+    const permissionsDirty =
+        canManagePermissions &&
+        permissionsReady &&
+        (selected.size !== initialSelected.size ||
+            [...selected].some((id) => !initialSelected.has(id)))
+    const hasChanges = isDirty || permissionsDirty
 
     const submitRole = async (values: UpdateRoleFormValues) => {
         if (!id) return
@@ -510,7 +517,9 @@ export default function UpdateRolePage() {
                     </Button>
                     <Button
                         type="submit"
-                        disabled={isSubmitting || !permissionsReady}
+                        disabled={
+                            isSubmitting || !permissionsReady || !hasChanges
+                        }
                     >
                         {isSubmitting && <Loader2 className="animate-spin" />}
                         Save changes
