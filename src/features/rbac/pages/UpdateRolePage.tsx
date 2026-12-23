@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams } from "react-router-dom"
 import { z } from "zod"
 
 import { ConfirmDialog } from "@/components/ConfirmDialog"
+import { ErrorState } from "@/components/ErrorState"
 import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { Button } from "@/components/ui/button"
 import {
@@ -29,7 +30,6 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import { useHasPermission } from "@/features/auth/hooks"
-import { ApiError } from "@/lib/types"
 import { toastApiError, toastSuccess } from "@/lib/toast"
 
 import type { PlatformPermission } from "../api"
@@ -257,16 +257,10 @@ export default function UpdateRolePage() {
         return (
             <div className="flex flex-col gap-4">
                 <PageBreadcrumb currentLabel="Edit role" />
-                <p role="alert" className="text-sm text-destructive">
-                    {roleQuery.error instanceof ApiError
-                        ? roleQuery.error.message
-                        : "Failed to load role."}
-                </p>
-                <div>
-                    <Button variant="outline" render={<Link to="/roles" />}>
-                        Back to roles
-                    </Button>
-                </div>
+                <ErrorState
+                    error={roleQuery.error}
+                    fallback="Failed to load role."
+                />
             </div>
         )
     }
@@ -283,6 +277,22 @@ export default function UpdateRolePage() {
                         Back to roles
                     </Button>
                 </div>
+            </div>
+        )
+    }
+
+    if (permissionsError) {
+        return (
+            <div className="flex flex-col gap-4">
+                <PageBreadcrumb currentLabel="Edit role" />
+                <ErrorState
+                    error={
+                        catalogQuery.isError
+                            ? catalogQuery.error
+                            : rolePermissionsQuery.error
+                    }
+                    fallback="Failed to load permissions."
+                />
             </div>
         )
     }
@@ -407,20 +417,6 @@ export default function UpdateRolePage() {
                                         <Skeleton className="ml-auto h-4 w-64" />
                                     </div>
                                 ))}
-
-                            {permissionsError && (
-                                <p
-                                    role="alert"
-                                    className="px-4 py-3 text-sm text-destructive"
-                                >
-                                    {catalogQuery.error instanceof ApiError
-                                        ? catalogQuery.error.message
-                                        : rolePermissionsQuery.error instanceof
-                                            ApiError
-                                          ? rolePermissionsQuery.error.message
-                                          : "Failed to load permissions."}
-                                </p>
-                            )}
 
                             {!permissionsLoading &&
                                 !permissionsError &&

@@ -1,8 +1,8 @@
 import { useMemo } from "react"
 
+import { ErrorState } from "@/components/ErrorState"
 import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { DataTable } from "@/components/data-table"
-import { ApiError } from "@/lib/types"
 
 import { createMigrationCatalogColumns } from "../columns"
 import { useMigrationCatalog } from "../hooks"
@@ -17,11 +17,10 @@ export default function TenantMigrationsPage() {
       <PageBreadcrumb />
 
       {catalogQuery.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {catalogQuery.error instanceof ApiError
-            ? catalogQuery.error.message
-            : "Failed to load migrations."}
-        </p>
+        <ErrorState
+          error={catalogQuery.error}
+          fallback="Failed to load migrations."
+        />
       ) : (
         <DataTable
           columns={columns}

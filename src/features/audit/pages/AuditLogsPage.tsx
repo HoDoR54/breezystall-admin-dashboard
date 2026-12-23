@@ -1,6 +1,7 @@
 import { Search, X } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 
+import { ErrorState } from "@/components/ErrorState"
 import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { DataTable } from "@/components/data-table"
 import { Badge } from "@/components/ui/badge"
@@ -20,7 +21,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { ApiError } from "@/lib/types"
 import { Can } from "@/features/auth/hooks"
 
 import type { AuditFilters, AuditLog, AuditRequestGroup } from "../api"
@@ -317,11 +317,10 @@ export default function AuditLogsPage() {
                 </div>
 
                 {auditQuery.isError ? (
-                    <p role="alert" className="text-sm text-destructive">
-                        {auditQuery.error instanceof ApiError
-                            ? auditQuery.error.message
-                            : "Failed to load audit logs."}
-                    </p>
+                    <ErrorState
+                        error={auditQuery.error}
+                        fallback="Failed to load audit logs."
+                    />
                 ) : (
                     <DataTable
                         columns={columns}

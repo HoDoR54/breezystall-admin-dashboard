@@ -1,9 +1,8 @@
 import { Loader2 } from "lucide-react"
-import { Link, useParams } from "react-router-dom"
+import { useParams } from "react-router-dom"
 
+import { ErrorState } from "@/components/ErrorState"
 import { PageBreadcrumb } from "@/components/PageBreadcrumb"
-import { Button } from "@/components/ui/button"
-import { ApiError } from "@/lib/types"
 
 import { PlanForm } from "../components/PlanForm"
 import { usePlan } from "../hooks"
@@ -26,16 +25,10 @@ export default function UpdatePlanPage() {
         return (
             <div className="flex flex-col gap-4">
                 <PageBreadcrumb />
-                <p role="alert" className="text-sm text-destructive">
-                    {planQuery.error instanceof ApiError
-                        ? planQuery.error.message
-                        : "Failed to load plan."}
-                </p>
-                <div>
-                    <Button variant="outline" render={<Link to="/plans" />}>
-                        Back to plans
-                    </Button>
-                </div>
+                <ErrorState
+                    error={planQuery.error}
+                    fallback="Failed to load plan."
+                />
             </div>
         )
     }

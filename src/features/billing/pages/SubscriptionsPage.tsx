@@ -4,6 +4,7 @@ import { useMemo, useState } from "react"
 import { Can } from "@/features/auth/hooks"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { DataTable } from "@/components/data-table"
+import { ErrorState } from "@/components/ErrorState"
 import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -15,7 +16,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { ApiError } from "@/lib/types"
 import { toastApiError, toastSuccess } from "@/lib/toast"
 
 import type { Subscription, SubscriptionStatus } from "../api"
@@ -153,11 +153,10 @@ export default function SubscriptionsPage() {
             </div>
 
             {subscriptionsQuery.isError ? (
-                <p role="alert" className="text-sm text-destructive">
-                    {subscriptionsQuery.error instanceof ApiError
-                        ? subscriptionsQuery.error.message
-                        : "Failed to load subscriptions."}
-                </p>
+                <ErrorState
+                    error={subscriptionsQuery.error}
+                    fallback="Failed to load subscriptions."
+                />
             ) : (
                 <DataTable
                     columns={columns}

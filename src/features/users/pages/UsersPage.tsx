@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { DataTable } from "@/components/data-table";
+import { ErrorState } from "@/components/ErrorState";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,7 +15,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ApiError } from "@/lib/types";
 import { toastApiError, toastSuccess } from "@/lib/toast";
 import { Can } from "@/features/auth/hooks";
 import { useRoles } from "@/features/rbac/hooks";
@@ -122,11 +122,10 @@ export default function UsersPage() {
       </div>
 
       {usersQuery.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {usersQuery.error instanceof ApiError
-            ? usersQuery.error.message
-            : "Failed to load users."}
-        </p>
+        <ErrorState
+          error={usersQuery.error}
+          fallback="Failed to load users."
+        />
       ) : (
         <DataTable
           columns={columns}

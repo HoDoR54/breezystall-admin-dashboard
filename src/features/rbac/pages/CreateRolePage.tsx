@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form"
 import { Link, useNavigate } from "react-router-dom"
 import { z } from "zod"
 
+import { ErrorState } from "@/components/ErrorState"
 import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { Button } from "@/components/ui/button"
 import {
@@ -159,6 +160,18 @@ export default function CreateRolePage() {
     const catalogLoading = catalogQuery.isPending
     const catalogError = catalogQuery.isError
 
+    if (catalogError) {
+        return (
+            <div className="flex flex-col gap-4">
+                <PageBreadcrumb />
+                <ErrorState
+                    error={catalogQuery.error}
+                    fallback="Failed to load permissions."
+                />
+            </div>
+        )
+    }
+
     return (
         <div className="flex flex-col gap-4">
             <PageBreadcrumb />
@@ -244,14 +257,6 @@ export default function CreateRolePage() {
                                     <Skeleton className="ml-auto h-4 w-64" />
                                 </div>
                             ))}
-
-                        {catalogError && (
-                            <p role="alert" className="px-4 py-3 text-sm text-destructive">
-                                {catalogQuery.error instanceof ApiError
-                                    ? catalogQuery.error.message
-                                    : "Failed to load permissions."}
-                            </p>
-                        )}
 
                         {!catalogLoading &&
                             !catalogError &&

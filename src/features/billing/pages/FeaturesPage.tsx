@@ -4,6 +4,7 @@ import { useMemo, useState } from "react"
 import { Can } from "@/features/auth/hooks"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { DataTable } from "@/components/data-table"
+import { ErrorState } from "@/components/ErrorState"
 import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -14,7 +15,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { ApiError } from "@/lib/types"
 import { toastApiError, toastSuccess } from "@/lib/toast"
 
 import type { BillingFeature } from "../api"
@@ -127,11 +127,10 @@ export default function FeaturesPage() {
             </div>
 
             {featuresQuery.isError ? (
-                <p role="alert" className="text-sm text-destructive">
-                    {featuresQuery.error instanceof ApiError
-                        ? featuresQuery.error.message
-                        : "Failed to load features."}
-                </p>
+                <ErrorState
+                    error={featuresQuery.error}
+                    fallback="Failed to load features."
+                />
             ) : (
                 <DataTable
                     columns={columns}

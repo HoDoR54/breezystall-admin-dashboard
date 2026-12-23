@@ -1,11 +1,12 @@
-import { Pencil, Plus, Trash2 } from "lucide-react"
+import { Inbox, Pencil, Plus, Trash2 } from "lucide-react"
 import { useMemo, useState } from "react"
 
 import { Can } from "@/features/auth/hooks"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
+import { ErrorState } from "@/components/ErrorState"
 import { PageBreadcrumb } from "@/components/PageBreadcrumb"
+import { PageState } from "@/components/PageState"
 import { Button } from "@/components/ui/button"
-import { ApiError } from "@/lib/types"
 import { toastApiError, toastSuccess } from "@/lib/toast"
 
 import { DragHandle } from "./drag-reorder"
@@ -81,15 +82,11 @@ export function OrderedItemsManager({
             </div>
 
             {error ? (
-                <p role="alert" className="text-sm text-destructive">
-                    {error instanceof ApiError
-                        ? error.message
-                        : "Failed to load items."}
-                </p>
+                <ErrorState error={error} fallback="Failed to load items." />
             ) : isPending ? (
                 <p className="text-sm text-muted-foreground">Loading…</p>
             ) : displayItems.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{emptyMessage}</p>
+                <PageState icon={Inbox} title={emptyMessage} />
             ) : (
                 <ul className="flex flex-col gap-2">
                     {displayItems.map((item) => (

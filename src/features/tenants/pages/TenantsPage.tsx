@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom"
 
 import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { DataTable } from "@/components/data-table"
+import { ErrorState } from "@/components/ErrorState"
 import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -15,7 +16,6 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Can } from "@/features/auth/hooks"
-import { ApiError } from "@/lib/types"
 import { toastApiError, toastSuccess } from "@/lib/toast"
 
 import type { Tenant } from "../api"
@@ -187,11 +187,10 @@ export default function TenantsPage() {
       </div>
 
       {tenantsQuery.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {tenantsQuery.error instanceof ApiError
-            ? tenantsQuery.error.message
-            : "Failed to load tenants."}
-        </p>
+        <ErrorState
+          error={tenantsQuery.error}
+          fallback="Failed to load tenants."
+        />
       ) : (
         <DataTable
           columns={columns}

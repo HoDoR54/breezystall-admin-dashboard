@@ -3,6 +3,7 @@ import { Loader2 } from "lucide-react"
 import { useForm, Controller } from "react-hook-form"
 import { z } from "zod"
 
+import { ErrorState } from "@/components/ErrorState"
 import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { Button } from "@/components/ui/button"
 import {
@@ -20,7 +21,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { ApiError } from "@/lib/types"
 import { toastApiError, toastSuccess } from "@/lib/toast"
 import { Can } from "@/features/auth/hooks"
 
@@ -129,6 +129,12 @@ export default function SmtpSettingsPage() {
         <div className="flex flex-col gap-4">
             <PageBreadcrumb />
 
+            {mailQuery.isError ? (
+                <ErrorState
+                    error={mailQuery.error}
+                    fallback="Failed to load mail settings."
+                />
+            ) : (
             <Can permission="platform_setting:read">
                 <Card className="max-w-xl">
                     <CardHeader>
@@ -139,15 +145,6 @@ export default function SmtpSettingsPage() {
                             <p className="flex items-center gap-2 text-sm text-muted-foreground">
                                 <Loader2 className="size-4 animate-spin" />
                                 Loading mail settings…
-                            </p>
-                        ) : mailQuery.isError ? (
-                            <p
-                                role="alert"
-                                className="text-sm text-destructive"
-                            >
-                                {mailQuery.error instanceof ApiError
-                                    ? mailQuery.error.message
-                                    : "Failed to load mail settings."}
                             </p>
                         ) : (
                             <form
@@ -288,6 +285,7 @@ export default function SmtpSettingsPage() {
                     </CardContent>
                 </Card>
             </Can>
+            )}
         </div>
     )
 }

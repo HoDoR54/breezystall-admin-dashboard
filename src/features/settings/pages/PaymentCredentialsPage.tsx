@@ -1,31 +1,18 @@
 import { KeyRound } from "lucide-react"
 
 import { PageBreadcrumb } from "@/components/PageBreadcrumb"
-import {
-    Card,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card"
+import { PageState } from "@/components/PageState"
 
 export default function PaymentCredentialsPage() {
     return (
         <div className="flex flex-col gap-4">
             <PageBreadcrumb />
 
-            <Card className="max-w-xl">
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <KeyRound className="size-4" />
-                        Coming soon
-                    </CardTitle>
-                    <CardDescription>
-                        Payment credentials will be stored here once the MMQR
-                        merchant account is approved. They will follow the same
-                        encrypted platform-settings pattern as SMTP.
-                    </CardDescription>
-                </CardHeader>
-            </Card>
+            <PageState
+                icon={KeyRound}
+                title="Coming soon"
+                description="MMQR payment credentials will be available soon. Maybe MyanMaynPay."
+            />
         </div>
     )
 }

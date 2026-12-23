@@ -29,6 +29,7 @@ import UpdateTenantPage from "@/features/tenants/pages/UpdateTenantPage";
 import CreateUserPage from "@/features/users/pages/CreateUserPage";
 import UpdateUserPage from "@/features/users/pages/UpdateUserPage";
 import UsersPage from "@/features/users/pages/UsersPage";
+import NotFoundPage from "./NotFoundPage";
 import ProtectedRoute from "./ProtectedRoute";
 import { prefetchForPath } from "./routePrefetch";
 
@@ -164,6 +165,10 @@ export const router = createBrowserRouter([
           {
             path: "audit-logs",
             element: <AuditLogsPage />,
+          },
+          {
+            path: "*",
+            element: <NotFoundPage />,
           },
         ],
       },

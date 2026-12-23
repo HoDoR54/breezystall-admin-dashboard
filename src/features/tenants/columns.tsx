@@ -38,7 +38,7 @@ const catalogColumnHelper =
 const dateFormatter = new Intl.DateTimeFormat("en", { dateStyle: "medium" })
 
 const stickyActionsClassName =
-  "sticky right-0 w-px whitespace-nowrap border-l bg-background group-hover/row:bg-muted/50"
+  "sticky right-0 w-px whitespace-nowrap border-l bg-background text-right group-hover/row:bg-muted/50"
 
 export type TenantAction = "suspend" | "unsuspend" | "migrate"
 
@@ -83,7 +83,7 @@ export function createTenantColumns({
     }),
     columnHelper.display({
       id: "actions",
-      header: () => null,
+      header: "Actions",
       cell: ({ row }) => (
         <div
           className="flex items-center justify-end"

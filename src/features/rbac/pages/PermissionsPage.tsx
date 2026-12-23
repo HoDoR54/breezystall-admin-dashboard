@@ -1,6 +1,7 @@
 import { Search } from "lucide-react"
 import { useMemo, useState } from "react"
 
+import { ErrorState } from "@/components/ErrorState"
 import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { DataTable } from "@/components/data-table"
 import { Input } from "@/components/ui/input"
@@ -11,7 +12,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { ApiError } from "@/lib/types"
 
 import { permissionColumns } from "../columns"
 import { usePermissionCatalog } from "../hooks"
@@ -103,11 +103,10 @@ export default function PermissionsPage() {
             </div>
 
             {permissionsQuery.isError ? (
-                <p role="alert" className="text-sm text-destructive">
-                    {permissionsQuery.error instanceof ApiError
-                        ? permissionsQuery.error.message
-                        : "Failed to load permissions."}
-                </p>
+                <ErrorState
+                    error={permissionsQuery.error}
+                    fallback="Failed to load permissions."
+                />
             ) : (
                 <DataTable
                     columns={permissionColumns}

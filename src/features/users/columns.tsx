@@ -19,7 +19,7 @@ const columnHelper = createColumnHelper<DataTableFeatures, PlatformUser>();
 const dateFormatter = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
 
 const stickyActionsClassName =
-  "sticky right-0 w-px whitespace-nowrap border-l bg-background group-hover/row:bg-muted/50";
+  "sticky right-0 w-px whitespace-nowrap border-l bg-background text-right group-hover/row:bg-muted/50";
 
 interface UserColumnActions {
   onUpdate: (user: PlatformUser) => void;
@@ -62,7 +62,7 @@ export function createUserColumns({ onUpdate, onDelete }: UserColumnActions) {
     }),
     columnHelper.display({
       id: "actions",
-      header: () => null,
+      header: "Actions",
       cell: ({ row }) => (
         <div className="flex items-center justify-end">
           <Can permission="platform_user:update">

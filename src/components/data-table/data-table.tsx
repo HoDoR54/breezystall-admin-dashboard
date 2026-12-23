@@ -4,7 +4,7 @@ import {
     type ColumnDef,
     type RowData,
 } from "@tanstack/react-table"
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react"
+import { ArrowDown, ArrowUp, ArrowUpDown, Inbox } from "lucide-react"
 
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -164,11 +164,13 @@ export function DataTable<TData extends RowData>({
                             ))
                         ) : (
                             <TableRow>
-                                <TableCell
-                                    colSpan={columnCount}
-                                    className="h-24 text-center text-muted-foreground"
-                                >
-                                    {emptyMessage}
+                                <TableCell colSpan={columnCount}>
+                                    <div className="flex flex-col items-center justify-center gap-4 py-16 text-center text-muted-foreground">
+                                        <Inbox className="size-12" />
+                                        <p className="text-lg font-medium">
+                                            {emptyMessage}
+                                        </p>
+                                    </div>
                                 </TableCell>
                             </TableRow>
                         )}

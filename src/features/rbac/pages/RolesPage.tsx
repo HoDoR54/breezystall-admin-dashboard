@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { Can } from "@/features/auth/hooks"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { DataTable } from "@/components/data-table"
+import { ErrorState } from "@/components/ErrorState"
 import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -15,7 +16,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { ApiError } from "@/lib/types"
 import { toastApiError, toastSuccess } from "@/lib/toast"
 
 import { createRoleColumns } from "../columns"
@@ -159,11 +159,10 @@ export default function RolesPage() {
             </div>
 
             {rolesQuery.isError ? (
-                <p role="alert" className="text-sm text-destructive">
-                    {rolesQuery.error instanceof ApiError
-                        ? rolesQuery.error.message
-                        : "Failed to load roles."}
-                </p>
+                <ErrorState
+                    error={rolesQuery.error}
+                    fallback="Failed to load roles."
+                />
             ) : (
                 <DataTable
                     columns={columns}

@@ -1,13 +1,14 @@
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, ListChecks, SearchX } from "lucide-react"
 import { useMemo } from "react"
 import { Link, useParams } from "react-router-dom"
 
 import { Can } from "@/features/auth/hooks"
 import { usePlans } from "@/features/billing/hooks"
+import { ErrorState } from "@/components/ErrorState"
 import { PageBreadcrumb } from "@/components/PageBreadcrumb"
+import { PageState } from "@/components/PageState"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import { ApiError } from "@/lib/types"
 import { toastApiError } from "@/lib/toast"
 
 import type { CmsPlanItem } from "../api"
@@ -84,26 +85,26 @@ export default function PlanBulletsDetailPage() {
             {itemsQuery.isPending || plansQuery.isPending ? (
                 <p className="text-sm text-muted-foreground">Loading…</p>
             ) : itemsQuery.isError ? (
-                <p role="alert" className="text-sm text-destructive">
-                    {itemsQuery.error instanceof ApiError
-                        ? itemsQuery.error.message
-                        : "Failed to load plan bullets."}
-                </p>
+                <ErrorState
+                    error={itemsQuery.error}
+                    fallback="Failed to load plan bullets."
+                />
             ) : plansQuery.isError ? (
-                <p role="alert" className="text-sm text-destructive">
-                    {plansQuery.error instanceof ApiError
-                        ? plansQuery.error.message
-                        : "Failed to load plans."}
-                </p>
+                <ErrorState
+                    error={plansQuery.error}
+                    fallback="Failed to load plans."
+                />
             ) : !plan ? (
-                <p className="text-sm text-muted-foreground">
-                    Plan not found.
-                </p>
+                <PageState
+                    icon={SearchX}
+                    title="Plan not found."
+                />
             ) : displayItems.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                    No website bullets for this plan yet — add labels to its
-                    features in Billing → Plans.
-                </p>
+                <PageState
+                    icon={ListChecks}
+                    title="No website bullets yet"
+                    description="Add labels to this plan's features in Billing → Plans."
+                />
             ) : (
                 <ul className="flex flex-col gap-2">
                     {displayItems.map((item) => (

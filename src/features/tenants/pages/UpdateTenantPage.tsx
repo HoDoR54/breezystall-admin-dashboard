@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { z } from "zod"
 
+import { ErrorState } from "@/components/ErrorState"
 import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -119,16 +120,10 @@ export default function UpdateTenantPage() {
     return (
       <div className="flex flex-col gap-4">
         <PageBreadcrumb currentLabel="Edit tenant" />
-        <p role="alert" className="text-sm text-destructive">
-          {tenantQuery.error instanceof ApiError
-            ? tenantQuery.error.message
-            : "Failed to load tenant."}
-        </p>
-        <div>
-          <Button variant="outline" render={<Link to="/tenants" />}>
-            Back to tenants
-          </Button>
-        </div>
+        <ErrorState
+          error={tenantQuery.error}
+          fallback="Failed to load tenant."
+        />
       </div>
     )
   }

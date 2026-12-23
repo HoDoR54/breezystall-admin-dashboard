@@ -5,9 +5,9 @@ import { useNavigate } from "react-router-dom"
 import type { Plan } from "@/features/billing/api"
 import { usePlans } from "@/features/billing/hooks"
 import { DataTable, type DataTableFeatures } from "@/components/data-table"
+import { ErrorState } from "@/components/ErrorState"
 import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { Badge } from "@/components/ui/badge"
-import { ApiError } from "@/lib/types"
 
 const ALL_PLANS_PARAMS = { page: 0, size: 100 }
 
@@ -62,11 +62,10 @@ export default function PlanBulletsPage() {
             <PageBreadcrumb />
 
             {plansQuery.isError ? (
-                <p role="alert" className="text-sm text-destructive">
-                    {plansQuery.error instanceof ApiError
-                        ? plansQuery.error.message
-                        : "Failed to load plans."}
-                </p>
+                <ErrorState
+                    error={plansQuery.error}
+                    fallback="Failed to load plans."
+                />
             ) : (
                 <DataTable
                     columns={planColumns}

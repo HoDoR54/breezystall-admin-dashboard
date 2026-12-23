@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { z } from "zod"
 
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { ErrorState } from "@/components/ErrorState";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { Button } from "@/components/ui/button";
 import {
@@ -131,16 +132,10 @@ export default function UpdateUserPage() {
     return (
       <div className="flex flex-col gap-4">
         <PageBreadcrumb currentLabel="Edit user" />
-        <p role="alert" className="text-sm text-destructive">
-          {userQuery.error instanceof ApiError
-            ? userQuery.error.message
-            : "Failed to load user."}
-        </p>
-        <div>
-          <Button variant="outline" render={<Link to="/users" />}>
-            Back to users
-          </Button>
-        </div>
+        <ErrorState
+          error={userQuery.error}
+          fallback="Failed to load user."
+        />
       </div>
     );
   }

@@ -39,7 +39,7 @@ const subscriptionColumnHelper =
     createColumnHelper<DataTableFeatures, Subscription>()
 
 const stickyActionsClassName =
-    "sticky right-0 w-px whitespace-nowrap border-l bg-background group-hover/row:bg-muted/50"
+    "sticky right-0 w-px whitespace-nowrap border-l bg-background text-right group-hover/row:bg-muted/50"
 
 const dateTimeFormatter = new Intl.DateTimeFormat("en", {
     dateStyle: "medium",
@@ -136,7 +136,7 @@ export function createFeatureColumns({
         }),
         featureColumnHelper.display({
             id: "actions",
-            header: () => null,
+            header: "Actions",
             cell: ({ row }) => (
                 <div className="flex items-center justify-end">
                     <Can permission="feature:update">
@@ -198,17 +198,12 @@ export function createPlanColumns({
         planColumnHelper.accessor("name", {
             header: "Name",
             cell: ({ row }) => (
-                <div className="flex flex-col">
-                    <span className="flex items-center gap-2 font-medium">
-                        {row.original.name}
-                        {row.original.isRecommended && (
-                            <Badge variant="secondary">Recommended</Badge>
-                        )}
-                    </span>
-                    <code className="text-xs text-muted-foreground">
-                        {row.original.slug}
-                    </code>
-                </div>
+                <span className="flex items-center gap-2 font-medium">
+                    {row.original.name}
+                    {row.original.isRecommended && (
+                        <Badge variant="secondary">Recommended</Badge>
+                    )}
+                </span>
             ),
         }),
         planColumnHelper.accessor("prices", {
@@ -271,7 +266,7 @@ export function createPlanColumns({
         }),
         planColumnHelper.display({
             id: "actions",
-            header: () => null,
+            header: "Actions",
             cell: ({ row }) => (
                 <div className="flex items-center justify-end">
                     <Can permission="plan:update">
@@ -447,7 +442,7 @@ export function createSubscriptionColumns({
         }),
         subscriptionColumnHelper.display({
             id: "actions",
-            header: () => null,
+            header: "Actions",
             cell: ({ row }) => {
                 const subscription = row.original
                 const cancellable = [
