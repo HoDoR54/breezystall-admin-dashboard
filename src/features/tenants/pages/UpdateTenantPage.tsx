@@ -9,13 +9,6 @@ import { ErrorState } from "@/components/ErrorState"
 import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { ApiError } from "@/lib/types"
@@ -132,101 +125,93 @@ export default function UpdateTenantPage() {
     <div className="flex flex-col gap-4">
       <PageBreadcrumb currentLabel="Edit tenant" />
 
-      <Card className="max-w-xl">
-        <CardHeader>
-          <CardTitle>Tenant details</CardTitle>
-          <CardDescription>
-            Slug, status, and database are managed by tenant lifecycle actions.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-5">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border p-3 text-sm">
-            <span className="text-muted-foreground">
-              Slug: <code className="text-foreground">{tenant.slug}</code>
-            </span>
-            <span className="text-muted-foreground">
-              Database:{" "}
-              <code className="text-foreground">{tenant.databaseName}</code>
-            </span>
-            {tenant.status === "ACTIVE" ? (
-              <Badge className="border-success/30 bg-success/10 text-success">
-                Active
-              </Badge>
-            ) : tenant.status === "SUSPENDED" ? (
-              <Badge variant="destructive">Suspended</Badge>
-            ) : (
-              <Badge variant="outline">Inactive</Badge>
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border p-3 text-sm">
+          <span className="text-muted-foreground">
+            Slug: <code className="text-foreground">{tenant.slug}</code>
+          </span>
+          <span className="text-muted-foreground">
+            Database:{" "}
+            <code className="text-foreground">{tenant.databaseName}</code>
+          </span>
+          {tenant.status === "ACTIVE" ? (
+            <Badge className="border-success/30 bg-success/10 text-success">
+              Active
+            </Badge>
+          ) : tenant.status === "SUSPENDED" ? (
+            <Badge variant="destructive">Suspended</Badge>
+          ) : (
+            <Badge variant="outline">Inactive</Badge>
+          )}
+        </div>
+
+        <form
+          onSubmit={handleSubmit(submitTenant)}
+          className="flex flex-col gap-4"
+          noValidate
+        >
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="name">Tenant name</Label>
+            <Input
+              id="name"
+              aria-invalid={!!errors.name}
+              {...register("name")}
+            />
+            {errors.name && (
+              <p className="text-sm text-destructive">
+                {errors.name.message}
+              </p>
             )}
           </div>
 
-          <form
-            onSubmit={handleSubmit(submitTenant)}
-            className="flex flex-col gap-4"
-            noValidate
-          >
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="name">Tenant name</Label>
-              <Input
-                id="name"
-                aria-invalid={!!errors.name}
-                {...register("name")}
-              />
-              {errors.name && (
-                <p className="text-sm text-destructive">
-                  {errors.name.message}
-                </p>
-              )}
-            </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="contactEmail">Contact email</Label>
+            <Input
+              id="contactEmail"
+              type="email"
+              aria-invalid={!!errors.contactEmail}
+              {...register("contactEmail")}
+            />
+            {errors.contactEmail && (
+              <p className="text-sm text-destructive">
+                {errors.contactEmail.message}
+              </p>
+            )}
+          </div>
 
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="contactEmail">Contact email</Label>
-              <Input
-                id="contactEmail"
-                type="email"
-                aria-invalid={!!errors.contactEmail}
-                {...register("contactEmail")}
-              />
-              {errors.contactEmail && (
-                <p className="text-sm text-destructive">
-                  {errors.contactEmail.message}
-                </p>
-              )}
-            </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="contactPhone">Contact phone</Label>
+            <Input
+              id="contactPhone"
+              type="tel"
+              aria-invalid={!!errors.contactPhone}
+              {...register("contactPhone")}
+            />
+            {errors.contactPhone && (
+              <p className="text-sm text-destructive">
+                {errors.contactPhone.message}
+              </p>
+            )}
+          </div>
 
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="contactPhone">Contact phone</Label>
-              <Input
-                id="contactPhone"
-                type="tel"
-                aria-invalid={!!errors.contactPhone}
-                {...register("contactPhone")}
-              />
-              {errors.contactPhone && (
-                <p className="text-sm text-destructive">
-                  {errors.contactPhone.message}
-                </p>
-              )}
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                render={<Link to="/tenants" />}
-              >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                disabled={updateTenant.isPending || !isDirty}
-              >
-                {updateTenant.isPending && <Loader2 className="animate-spin" />}
-                Save changes
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              render={<Link to="/tenants" />}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              disabled={updateTenant.isPending || !isDirty}
+            >
+              {updateTenant.isPending && <Loader2 className="animate-spin" />}
+              Save changes
+            </Button>
+          </div>
+        </form>
+      </div>
     </div>
   )
 }

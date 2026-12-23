@@ -9,13 +9,6 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ErrorState } from "@/components/ErrorState";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -144,125 +137,115 @@ export default function UpdateUserPage() {
     <div className="flex flex-col gap-4">
       <PageBreadcrumb currentLabel="Edit user" />
 
-      <Card className="max-w-xl">
-        <CardHeader>
-          <CardTitle>User details</CardTitle>
-          <CardDescription>
-            Changes apply to {user.email} immediately.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form
-            onSubmit={handleSubmit(onSubmit)}
-            className="flex flex-col gap-4"
-            noValidate
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="flex flex-col gap-4"
+        noValidate
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="firstName">First name</Label>
+            <Input
+              id="firstName"
+              autoComplete="given-name"
+              aria-invalid={!!errors.firstName}
+              {...register("firstName")}
+            />
+            {errors.firstName && (
+              <p className="text-sm text-destructive">
+                {errors.firstName.message}
+              </p>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="lastName">Last name</Label>
+            <Input
+              id="lastName"
+              autoComplete="family-name"
+              aria-invalid={!!errors.lastName}
+              {...register("lastName")}
+            />
+            {errors.lastName && (
+              <p className="text-sm text-destructive">
+                {errors.lastName.message}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder="user@example.com"
+            aria-invalid={!!errors.email}
+            {...register("email")}
+          />
+          {errors.email && (
+            <p className="text-sm text-destructive">
+              {errors.email.message}
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="roleId">Role</Label>
+          <Controller
+            control={control}
+            name="roleId"
+            render={({ field }) => (
+              <Select
+                value={field.value || null}
+                onValueChange={(value) => field.onChange(value ?? "")}
+              >
+                <SelectTrigger
+                  id="roleId"
+                  className="w-full"
+                  aria-invalid={!!errors.roleId}
+                >
+                  <SelectValue placeholder="Select a role">
+                    {(value: string) =>
+                      roles.find((r) => r.id === value)?.name ?? value
+                    }
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {roles.map((role) => (
+                    <SelectItem key={role.id} value={role.id}>
+                      {role.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          />
+          {errors.roleId && (
+            <p className="text-sm text-destructive">
+              {errors.roleId.message}
+            </p>
+          )}
+        </div>
+
+        <div className="flex justify-end gap-2 pt-2">
+          <Button
+            type="button"
+            variant="outline"
+            render={<Link to="/users" />}
           >
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="firstName">First name</Label>
-                <Input
-                  id="firstName"
-                  autoComplete="given-name"
-                  aria-invalid={!!errors.firstName}
-                  {...register("firstName")}
-                />
-                {errors.firstName && (
-                  <p className="text-sm text-destructive">
-                    {errors.firstName.message}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="lastName">Last name</Label>
-                <Input
-                  id="lastName"
-                  autoComplete="family-name"
-                  aria-invalid={!!errors.lastName}
-                  {...register("lastName")}
-                />
-                {errors.lastName && (
-                  <p className="text-sm text-destructive">
-                    {errors.lastName.message}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                autoComplete="email"
-                placeholder="user@example.com"
-                aria-invalid={!!errors.email}
-                {...register("email")}
-              />
-              {errors.email && (
-                <p className="text-sm text-destructive">
-                  {errors.email.message}
-                </p>
-              )}
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="roleId">Role</Label>
-              <Controller
-                control={control}
-                name="roleId"
-                render={({ field }) => (
-                  <Select
-                    value={field.value || null}
-                    onValueChange={(value) => field.onChange(value ?? "")}
-                  >
-                    <SelectTrigger
-                      id="roleId"
-                      className="w-full"
-                      aria-invalid={!!errors.roleId}
-                    >
-                      <SelectValue placeholder="Select a role">
-                        {(value: string) =>
-                          roles.find((r) => r.id === value)?.name ?? value
-                        }
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {roles.map((role) => (
-                        <SelectItem key={role.id} value={role.id}>
-                          {role.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-              {errors.roleId && (
-                <p className="text-sm text-destructive">
-                  {errors.roleId.message}
-                </p>
-              )}
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                render={<Link to="/users" />}
-              >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                disabled={updateUser.isPending || !isDirty}
-              >
-                {updateUser.isPending && <Loader2 className="animate-spin" />}
-                Save changes
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            disabled={updateUser.isPending || !isDirty}
+          >
+            {updateUser.isPending && <Loader2 className="animate-spin" />}
+            Save changes
+          </Button>
+        </div>
+      </form>
 
       <ConfirmDialog
         open={confirmValues !== null}

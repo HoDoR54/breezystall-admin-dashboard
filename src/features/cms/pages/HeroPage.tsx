@@ -6,13 +6,6 @@ import { z } from "zod"
 
 import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { Button } from "@/components/ui/button"
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -87,7 +80,7 @@ function ImagePicker({
             <Label htmlFor={id}>{label}</Label>
             <label
                 htmlFor={id}
-                className="flex cursor-pointer items-center justify-center rounded-lg border border-dashed px-4 py-6 text-sm text-muted-foreground hover:bg-muted/50"
+                className="flex cursor-pointer items-center justify-center rounded-lg border border-dashed px-4 py-16 text-sm text-muted-foreground hover:bg-muted/50"
             >
                 <ImagePlus className="mr-2 size-4" />
                 {fileName ?? "Choose image…"}
@@ -199,106 +192,94 @@ export default function HeroPage() {
     }
 
     return (
-        <div className="flex max-w-2xl flex-col gap-4">
+        <div className="flex flex-col gap-4">
             <PageBreadcrumb />
 
-            <Card>
-                <CardHeader>
-                    <CardTitle>Hero content</CardTitle>
-                    <CardDescription>
-                        Screenshots are validated for aspect ratio — desktop
-                        16:9, mobile 9:19. Uploading a new image replaces the
-                        old one.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <form
-                        onSubmit={handleSubmit(onSubmit)}
-                        className="flex flex-col gap-4"
-                        noValidate
-                    >
-                        <div className="flex flex-col gap-1.5">
-                            <Label htmlFor="hero-headline">Headline</Label>
-                            <Input
-                                id="hero-headline"
-                                autoComplete="off"
-                                aria-invalid={!!errors.headline}
-                                {...register("headline")}
-                            />
-                            {errors.headline && (
-                                <p className="text-sm text-destructive">
-                                    {errors.headline.message}
-                                </p>
-                            )}
-                        </div>
+            <form
+                onSubmit={handleSubmit(onSubmit)}
+                className="flex flex-col gap-4"
+                noValidate
+            >
+                <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="hero-headline">Headline</Label>
+                    <Input
+                        id="hero-headline"
+                        autoComplete="off"
+                        aria-invalid={!!errors.headline}
+                        {...register("headline")}
+                    />
+                    {errors.headline && (
+                        <p className="text-sm text-destructive">
+                            {errors.headline.message}
+                        </p>
+                    )}
+                </div>
 
-                        <div className="flex flex-col gap-1.5">
-                            <Label htmlFor="hero-accent">
-                                Headline accent (optional)
-                            </Label>
-                            <Input
-                                id="hero-accent"
-                                autoComplete="off"
-                                placeholder="Highlighted part of the headline"
-                                {...register("headlineAccent")}
-                            />
-                        </div>
+                <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="hero-accent">
+                        Headline accent (optional)
+                    </Label>
+                    <Input
+                        id="hero-accent"
+                        autoComplete="off"
+                        placeholder="Highlighted part of the headline"
+                        {...register("headlineAccent")}
+                    />
+                </div>
 
-                        <div className="flex flex-col gap-1.5">
-                            <Label htmlFor="hero-subheadline">
-                                Subheadline
-                            </Label>
-                            <Textarea
-                                id="hero-subheadline"
-                                rows={3}
-                                {...register("subheadline")}
-                            />
-                        </div>
+                <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="hero-subheadline">
+                        Subheadline
+                    </Label>
+                    <Textarea
+                        id="hero-subheadline"
+                        rows={3}
+                        {...register("subheadline")}
+                    />
+                </div>
 
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <ImagePicker
-                                id="hero-desktop-image"
-                                label="Desktop screenshot"
-                                hint="16:9, e.g. 1600×900"
-                                currentUrl={home?.desktopImageUrl}
-                                fileName={desktopFile?.name ?? null}
-                                previewUrl={desktopPreview}
-                                error={desktopError}
-                                onSelect={pick(
-                                    "desktop",
-                                    setDesktopFile,
-                                    setDesktopPreview,
-                                    setDesktopError
-                                )}
-                            />
-                            <ImagePicker
-                                id="hero-mobile-image"
-                                label="Mobile screenshot"
-                                hint="9:19 portrait, e.g. 900×1900"
-                                currentUrl={home?.mobileImageUrl}
-                                fileName={mobileFile?.name ?? null}
-                                previewUrl={mobilePreview}
-                                error={mobileError}
-                                onSelect={pick(
-                                    "mobile",
-                                    setMobileFile,
-                                    setMobilePreview,
-                                    setMobileError
-                                )}
-                            />
-                        </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <ImagePicker
+                        id="hero-desktop-image"
+                        label="Desktop screenshot"
+                        hint="16:9, e.g. 1600×900"
+                        currentUrl={home?.desktopImageUrl}
+                        fileName={desktopFile?.name ?? null}
+                        previewUrl={desktopPreview}
+                        error={desktopError}
+                        onSelect={pick(
+                            "desktop",
+                            setDesktopFile,
+                            setDesktopPreview,
+                            setDesktopError
+                        )}
+                    />
+                    <ImagePicker
+                        id="hero-mobile-image"
+                        label="Mobile screenshot"
+                        hint="9:19 portrait, e.g. 900×1900"
+                        currentUrl={home?.mobileImageUrl}
+                        fileName={mobileFile?.name ?? null}
+                        previewUrl={mobilePreview}
+                        error={mobileError}
+                        onSelect={pick(
+                            "mobile",
+                            setMobileFile,
+                            setMobilePreview,
+                            setMobileError
+                        )}
+                    />
+                </div>
 
-                        <div>
-                            <Button type="submit" disabled={isSubmitting}>
-                                {isSubmitting && (
-                                    <Loader2 className="animate-spin" />
-                                )}
-                                Save changes
-                            </Button>
-                        </div>
-                    </form>
-                </CardContent>
-            </Card>
+                <div className="flex justify-end gap-2 pt-2">
+                    <Button type="submit" disabled={isSubmitting}>
+                        {isSubmitting && (
+                            <Loader2 className="animate-spin" />
+                        )}
+                        Save changes
+                    </Button>
+                </div>
+            </form>
         </div>
     )
 }

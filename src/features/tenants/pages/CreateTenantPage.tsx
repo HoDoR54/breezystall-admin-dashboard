@@ -217,108 +217,97 @@ export default function CreateTenantPage() {
     <div className="flex flex-col gap-4">
       <PageBreadcrumb />
 
-      <Card className="max-w-xl">
-        <CardHeader>
-          <CardTitle>Tenant details</CardTitle>
-          <CardDescription>
-            A root user will be created with the contact email and a temporary
-            password.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form
-            onSubmit={handleSubmit(onSubmit)}
-            className="flex flex-col gap-4"
-            noValidate
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="flex flex-col gap-4"
+        noValidate
+      >
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="name">Tenant name</Label>
+          <Input
+            id="name"
+            placeholder="Acme School"
+            aria-invalid={!!errors.name}
+            {...register("name")}
+          />
+          {errors.name && (
+            <p className="text-sm text-destructive">
+              {errors.name.message}
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="contactEmail">Contact email</Label>
+          <Input
+            id="contactEmail"
+            type="email"
+            placeholder="admin@example.com"
+            aria-invalid={!!errors.contactEmail}
+            {...register("contactEmail")}
+          />
+          {errors.contactEmail ? (
+            <p className="text-sm text-destructive">
+              {errors.contactEmail.message}
+            </p>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Also used as the root user&apos;s sign-in email.
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="contactPhone">Contact phone</Label>
+          <Input
+            id="contactPhone"
+            type="tel"
+            placeholder="+959 123 456 789"
+            aria-invalid={!!errors.contactPhone}
+            {...register("contactPhone")}
+          />
+          {errors.contactPhone && (
+            <p className="text-sm text-destructive">
+              {errors.contactPhone.message}
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="databaseName">Database name</Label>
+          <Input
+            id="databaseName"
+            placeholder="tenant_acme_school"
+            className="font-mono"
+            aria-invalid={!!errors.databaseName}
+            {...register("databaseName")}
+          />
+          {errors.databaseName ? (
+            <p className="text-sm text-destructive">
+              {errors.databaseName.message}
+            </p>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              PostgreSQL identifier only: letters, numbers, underscores; max
+              63 characters.
+            </p>
+          )}
+        </div>
+
+        <div className="flex justify-end gap-2 pt-2">
+          <Button
+            type="button"
+            variant="outline"
+            render={<Link to="/tenants" />}
           >
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="name">Tenant name</Label>
-              <Input
-                id="name"
-                placeholder="Acme School"
-                aria-invalid={!!errors.name}
-                {...register("name")}
-              />
-              {errors.name && (
-                <p className="text-sm text-destructive">
-                  {errors.name.message}
-                </p>
-              )}
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="contactEmail">Contact email</Label>
-              <Input
-                id="contactEmail"
-                type="email"
-                placeholder="admin@example.com"
-                aria-invalid={!!errors.contactEmail}
-                {...register("contactEmail")}
-              />
-              {errors.contactEmail ? (
-                <p className="text-sm text-destructive">
-                  {errors.contactEmail.message}
-                </p>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  Also used as the root user&apos;s sign-in email.
-                </p>
-              )}
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="contactPhone">Contact phone</Label>
-              <Input
-                id="contactPhone"
-                type="tel"
-                placeholder="+959 123 456 789"
-                aria-invalid={!!errors.contactPhone}
-                {...register("contactPhone")}
-              />
-              {errors.contactPhone && (
-                <p className="text-sm text-destructive">
-                  {errors.contactPhone.message}
-                </p>
-              )}
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="databaseName">Database name</Label>
-              <Input
-                id="databaseName"
-                placeholder="tenant_acme_school"
-                className="font-mono"
-                aria-invalid={!!errors.databaseName}
-                {...register("databaseName")}
-              />
-              {errors.databaseName ? (
-                <p className="text-sm text-destructive">
-                  {errors.databaseName.message}
-                </p>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  PostgreSQL identifier only: letters, numbers, underscores; max
-                  63 characters.
-                </p>
-              )}
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                render={<Link to="/tenants" />}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" disabled={createTenant.isPending}>
-                {createTenant.isPending && <Loader2 className="animate-spin" />}
-                Create tenant
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={createTenant.isPending}>
+            {createTenant.isPending && <Loader2 className="animate-spin" />}
+            Create tenant
+          </Button>
+        </div>
+      </form>
 
       <ConfirmDialog
         open={confirmValues !== null}
