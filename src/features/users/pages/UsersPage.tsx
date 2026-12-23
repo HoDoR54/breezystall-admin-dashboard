@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { DataTable } from "@/components/data-table";
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -67,13 +68,8 @@ export default function UsersPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-medium tracking-tight">Users</h1>
-          <p className="text-sm text-muted-foreground">
-            Platform user accounts
-          </p>
-        </div>
+      <div className="flex items-center justify-between gap-4">
+        <PageBreadcrumb />
         <Can permission="platform_user:create">
           <Button render={<Link to="/users/new" />}>
             <Plus />

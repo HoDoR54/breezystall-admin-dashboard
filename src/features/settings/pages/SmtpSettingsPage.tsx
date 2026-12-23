@@ -3,6 +3,7 @@ import { Loader2 } from "lucide-react"
 import { useForm, Controller } from "react-hook-form"
 import { z } from "zod"
 
+import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { Button } from "@/components/ui/button"
 import {
     Card,
@@ -126,13 +127,7 @@ export default function SmtpSettingsPage() {
 
     return (
         <div className="flex flex-col gap-4">
-            <div>
-                <h1 className="text-2xl font-medium tracking-tight">SMTP</h1>
-                <p className="text-sm text-muted-foreground">
-                    Outbound email server used for notifications and password
-                    resets
-                </p>
-            </div>
+            <PageBreadcrumb />
 
             <Can permission="platform_setting:read">
                 <Card className="max-w-xl">

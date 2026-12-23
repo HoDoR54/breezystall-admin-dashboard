@@ -17,8 +17,6 @@ export default function CmsFaqsPage() {
 
     return (
         <OrderedItemsManager
-            title="FAQs"
-            description="Questions and answers in the landing page FAQ section."
             items={faqsQuery.data?.map((faq) => ({
                 id: faq.id,
                 heading: faq.question,

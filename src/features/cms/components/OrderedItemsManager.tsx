@@ -3,6 +3,7 @@ import { useMemo, useState } from "react"
 
 import { Can } from "@/features/auth/hooks"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
+import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { Button } from "@/components/ui/button"
 import { ApiError } from "@/lib/types"
 import { toastApiError, toastSuccess } from "@/lib/toast"
@@ -16,8 +17,6 @@ import {
 } from "./ItemFormDialog"
 
 interface OrderedItemsManagerProps {
-    title: string
-    description?: string
     items: OrderedEntry[] | undefined
     isPending: boolean
     error?: unknown
@@ -31,8 +30,6 @@ interface OrderedItemsManagerProps {
 }
 
 export function OrderedItemsManager({
-    title,
-    description,
     items,
     isPending,
     error,
@@ -73,17 +70,8 @@ export function OrderedItemsManager({
 
     return (
         <div className="flex flex-col gap-4">
-            <div className="flex items-start justify-between gap-4">
-                <div>
-                    <h1 className="text-2xl font-medium tracking-tight">
-                        {title}
-                    </h1>
-                    {description && (
-                        <p className="text-sm text-muted-foreground">
-                            {description}
-                        </p>
-                    )}
-                </div>
+            <div className="flex items-center justify-between gap-4">
+                <PageBreadcrumb />
                 <Can permission="cms:create">
                     <Button onClick={() => setFormTarget({ mode: "create" })}>
                         <Plus />

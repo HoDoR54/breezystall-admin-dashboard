@@ -17,8 +17,6 @@ export default function CmsFeaturesPage() {
 
     return (
         <OrderedItemsManager
-            title="Feature cards"
-            description="The cards in the landing page features section."
             items={featuresQuery.data?.map((feature) => ({
                 id: feature.id,
                 heading: feature.title,

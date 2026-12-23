@@ -1,5 +1,6 @@
 import { CreditCard } from "lucide-react"
 
+import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import {
     Card,
     CardDescription,
@@ -10,14 +11,7 @@ import {
 export default function PaymentsPage() {
     return (
         <div className="flex flex-col gap-4">
-            <div>
-                <h1 className="text-2xl font-medium tracking-tight">
-                    Payments
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                    Billing invoices and payment history
-                </p>
-            </div>
+            <PageBreadcrumb />
 
             <Card className="max-w-xl">
                 <CardHeader>

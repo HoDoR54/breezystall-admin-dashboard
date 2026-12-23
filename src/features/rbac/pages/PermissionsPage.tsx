@@ -1,6 +1,7 @@
 import { Search } from "lucide-react"
 import { useMemo, useState } from "react"
 
+import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { DataTable } from "@/components/data-table"
 import { Input } from "@/components/ui/input"
 import {
@@ -56,14 +57,7 @@ export default function PermissionsPage() {
 
     return (
         <div className="flex flex-col gap-4">
-            <div>
-                <h1 className="text-2xl font-medium tracking-tight">
-                    Permissions
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                    Read-only catalog of platform permissions
-                </p>
-            </div>
+            <PageBreadcrumb />
 
             <div className="flex flex-wrap items-center gap-2">
                 <div className="relative w-full max-w-xs">

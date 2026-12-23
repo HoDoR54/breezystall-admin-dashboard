@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom"
 
 import { Can } from "@/features/auth/hooks"
 import { usePlans } from "@/features/billing/hooks"
+import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { ApiError } from "@/lib/types"
@@ -68,17 +69,8 @@ export default function PlanBulletsDetailPage() {
 
     return (
         <div className="flex flex-col gap-4">
-            <div className="flex items-start justify-between gap-4">
-                <div>
-                    <h1 className="text-2xl font-medium tracking-tight">
-                        {planName} bullets
-                    </h1>
-                    <p className="text-sm text-muted-foreground">
-                        Reorder this plan's website bullets and choose which
-                        ones are shown. Bullet text is edited in Billing →
-                        Plans.
-                    </p>
-                </div>
+            <div className="flex items-center justify-between gap-4">
+                <PageBreadcrumb currentLabel={`${planName} bullets`} />
                 <Button
                     variant="outline"
                     size="sm"

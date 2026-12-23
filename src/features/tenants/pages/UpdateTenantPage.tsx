@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { z } from "zod"
 
+import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -117,9 +118,7 @@ export default function UpdateTenantPage() {
   if (tenantQuery.isError || !tenant) {
     return (
       <div className="flex flex-col gap-4">
-        <div>
-          <h1 className="text-2xl font-medium tracking-tight">Edit tenant</h1>
-        </div>
+        <PageBreadcrumb currentLabel="Edit tenant" />
         <p role="alert" className="text-sm text-destructive">
           {tenantQuery.error instanceof ApiError
             ? tenantQuery.error.message
@@ -136,12 +135,7 @@ export default function UpdateTenantPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <h1 className="text-2xl font-medium tracking-tight">Edit tenant</h1>
-        <p className="text-sm text-muted-foreground">
-          Update tenant profile and contact details
-        </p>
-      </div>
+      <PageBreadcrumb currentLabel="Edit tenant" />
 
       <Card className="max-w-xl">
         <CardHeader>

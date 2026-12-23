@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
+import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { Button } from "@/components/ui/button"
 import {
     Card,
@@ -199,13 +200,7 @@ export default function HeroPage() {
 
     return (
         <div className="flex max-w-2xl flex-col gap-4">
-            <div>
-                <h1 className="text-2xl font-medium tracking-tight">Hero</h1>
-                <p className="text-sm text-muted-foreground">
-                    Landing page headline and the desktop/mobile screenshots
-                    shown in the hero.
-                </p>
-            </div>
+            <PageBreadcrumb />
 
             <Card>
                 <CardHeader>

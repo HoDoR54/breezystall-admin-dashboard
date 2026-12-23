@@ -1,6 +1,7 @@
 import { Loader2 } from "lucide-react"
 import { Link, useParams } from "react-router-dom"
 
+import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { Button } from "@/components/ui/button"
 import { ApiError } from "@/lib/types"
 
@@ -24,11 +25,7 @@ export default function UpdatePlanPage() {
     if (planQuery.isError || !plan) {
         return (
             <div className="flex flex-col gap-4">
-                <div>
-                    <h1 className="text-2xl font-medium tracking-tight">
-                        Edit plan
-                    </h1>
-                </div>
+                <PageBreadcrumb />
                 <p role="alert" className="text-sm text-destructive">
                     {planQuery.error instanceof ApiError
                         ? planQuery.error.message
@@ -45,15 +42,7 @@ export default function UpdatePlanPage() {
 
     return (
         <div className="flex flex-col gap-4">
-            <div>
-                <h1 className="text-2xl font-medium tracking-tight">
-                    Edit plan
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                    Update {plan.name} — prices and features are replaced as a
-                    whole
-                </p>
-            </div>
+            <PageBreadcrumb />
 
             <PlanForm key={plan.id} plan={plan} />
         </div>

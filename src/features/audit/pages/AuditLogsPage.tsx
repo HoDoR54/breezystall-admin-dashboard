@@ -1,6 +1,7 @@
 import { Search, X } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 
+import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { DataTable } from "@/components/data-table"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -194,14 +195,7 @@ export default function AuditLogsPage() {
             }
         >
             <div className="flex flex-col gap-4">
-                <div>
-                    <h1 className="text-2xl font-medium tracking-tight">
-                        Audit Logs
-                    </h1>
-                    <p className="text-sm text-muted-foreground">
-                        Platform activity trail
-                    </p>
-                </div>
+                <PageBreadcrumb />
 
                 <div className="flex flex-wrap items-center gap-2">
                     <div className="relative w-full max-w-xs">

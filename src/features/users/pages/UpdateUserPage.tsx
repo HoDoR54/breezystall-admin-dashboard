@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { z } from "zod"
 
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -129,9 +130,7 @@ export default function UpdateUserPage() {
   if (userQuery.isError || !user) {
     return (
       <div className="flex flex-col gap-4">
-        <div>
-          <h1 className="text-2xl font-medium tracking-tight">Edit user</h1>
-        </div>
+        <PageBreadcrumb currentLabel="Edit user" />
         <p role="alert" className="text-sm text-destructive">
           {userQuery.error instanceof ApiError
             ? userQuery.error.message
@@ -148,12 +147,7 @@ export default function UpdateUserPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <h1 className="text-2xl font-medium tracking-tight">Edit user</h1>
-        <p className="text-sm text-muted-foreground">
-          Update the platform user account
-        </p>
-      </div>
+      <PageBreadcrumb currentLabel="Edit user" />
 
       <Card className="max-w-xl">
         <CardHeader>

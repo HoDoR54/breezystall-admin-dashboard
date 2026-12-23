@@ -1,5 +1,6 @@
 import { useMemo } from "react"
 
+import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { DataTable } from "@/components/data-table"
 import { ApiError } from "@/lib/types"
 
@@ -13,12 +14,7 @@ export default function TenantMigrationsPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <h1 className="text-2xl font-medium tracking-tight">Migrations</h1>
-        <p className="text-sm text-muted-foreground">
-          Tenant database schema migrations
-        </p>
-      </div>
+      <PageBreadcrumb />
 
       {catalogQuery.isError ? (
         <p role="alert" className="text-sm text-destructive">

@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom"
 import type { Plan } from "@/features/billing/api"
 import { usePlans } from "@/features/billing/hooks"
 import { DataTable, type DataTableFeatures } from "@/components/data-table"
+import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { Badge } from "@/components/ui/badge"
 import { ApiError } from "@/lib/types"
 
@@ -58,16 +59,7 @@ export default function PlanBulletsPage() {
 
     return (
         <div className="flex flex-col gap-4">
-            <div>
-                <h1 className="text-2xl font-medium tracking-tight">
-                    Plan bullets
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                    Select a plan to reorder its website bullets and choose
-                    which ones are shown. Bullet text is edited in Billing →
-                    Plans.
-                </p>
-            </div>
+            <PageBreadcrumb />
 
             {plansQuery.isError ? (
                 <p role="alert" className="text-sm text-destructive">

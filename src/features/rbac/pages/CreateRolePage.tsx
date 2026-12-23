@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form"
 import { Link, useNavigate } from "react-router-dom"
 import { z } from "zod"
 
+import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { Button } from "@/components/ui/button"
 import {
     Card,
@@ -160,14 +161,7 @@ export default function CreateRolePage() {
 
     return (
         <div className="flex flex-col gap-4">
-            <div>
-                <h1 className="text-2xl font-medium tracking-tight">
-                    Create role
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                    Define a platform role and the permissions it grants
-                </p>
-            </div>
+            <PageBreadcrumb />
 
             <form
                 onSubmit={handleSubmit(onSubmit)}

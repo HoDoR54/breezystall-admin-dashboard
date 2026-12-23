@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams } from "react-router-dom"
 import { z } from "zod"
 
 import { ConfirmDialog } from "@/components/ConfirmDialog"
+import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { Button } from "@/components/ui/button"
 import {
     Card,
@@ -255,11 +256,7 @@ export default function UpdateRolePage() {
     if (roleQuery.isError || !role) {
         return (
             <div className="flex flex-col gap-4">
-                <div>
-                    <h1 className="text-2xl font-medium tracking-tight">
-                        Edit role
-                    </h1>
-                </div>
+                <PageBreadcrumb currentLabel="Edit role" />
                 <p role="alert" className="text-sm text-destructive">
                     {roleQuery.error instanceof ApiError
                         ? roleQuery.error.message
@@ -277,11 +274,7 @@ export default function UpdateRolePage() {
     if (role.system) {
         return (
             <div className="flex flex-col gap-4">
-                <div>
-                    <h1 className="text-2xl font-medium tracking-tight">
-                        Edit role
-                    </h1>
-                </div>
+                <PageBreadcrumb currentLabel="Edit role" />
                 <p className="text-sm text-muted-foreground">
                     Built-in roles cannot be modified.
                 </p>
@@ -296,14 +289,7 @@ export default function UpdateRolePage() {
 
     return (
         <div className="flex flex-col gap-4">
-            <div>
-                <h1 className="text-2xl font-medium tracking-tight">
-                    Edit role
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                    Update the platform role and its permissions
-                </p>
-            </div>
+            <PageBreadcrumb currentLabel="Edit role" />
 
             <form
                 onSubmit={handleSubmit(onSubmit)}

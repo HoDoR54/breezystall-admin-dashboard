@@ -4,6 +4,7 @@ import { useMemo, useState } from "react"
 import { Can } from "@/features/auth/hooks"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { DataTable } from "@/components/data-table"
+import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
@@ -98,15 +99,8 @@ export default function SubscriptionsPage() {
 
     return (
         <div className="flex flex-col gap-4">
-            <div className="flex items-start justify-between gap-4">
-                <div>
-                    <h1 className="text-2xl font-medium tracking-tight">
-                        Subscriptions
-                    </h1>
-                    <p className="text-sm text-muted-foreground">
-                        Tenant plan assignments and billing periods
-                    </p>
-                </div>
+            <div className="flex items-center justify-between gap-4">
+                <PageBreadcrumb />
                 <Can permission="subscription:create">
                     <Button onClick={() => setAssignOpen(true)}>
                         <Plus />

@@ -6,6 +6,7 @@ import { Link } from "react-router-dom"
 import { z } from "zod"
 
 import { ConfirmDialog } from "@/components/ConfirmDialog"
+import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -135,14 +136,7 @@ export default function CreateTenantPage() {
   if (createdTenant) {
     return (
       <div className="flex flex-col gap-4">
-        <div>
-          <h1 className="text-2xl font-medium tracking-tight">
-            Tenant created
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Save the root credentials before leaving this page.
-          </p>
-        </div>
+        <PageBreadcrumb currentLabel="Tenant created" />
 
         <Card className="max-w-xl">
           <CardHeader>
@@ -221,12 +215,7 @@ export default function CreateTenantPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <h1 className="text-2xl font-medium tracking-tight">New tenant</h1>
-        <p className="text-sm text-muted-foreground">
-          Create an organization workspace and provision its database
-        </p>
-      </div>
+      <PageBreadcrumb />
 
       <Card className="max-w-xl">
         <CardHeader>

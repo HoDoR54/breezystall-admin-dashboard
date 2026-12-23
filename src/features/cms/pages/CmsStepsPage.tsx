@@ -17,8 +17,6 @@ export default function CmsStepsPage() {
 
     return (
         <OrderedItemsManager
-            title="How it works"
-            description="The steps in the landing page how-it-works section."
             items={stepsQuery.data?.map((step) => ({
                 id: step.id,
                 heading: step.title,

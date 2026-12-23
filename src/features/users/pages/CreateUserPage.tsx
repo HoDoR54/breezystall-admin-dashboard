@@ -6,6 +6,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { z } from "zod"
 
 import { ConfirmDialog } from "@/components/ConfirmDialog"
+import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { Button } from "@/components/ui/button"
 import {
     Card,
@@ -127,14 +128,7 @@ export default function CreateUserPage() {
 
     return (
         <div className="flex flex-col gap-4">
-            <div>
-                <h1 className="text-2xl font-medium tracking-tight">
-                    New user
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                    Create a platform user account
-                </p>
-            </div>
+            <PageBreadcrumb />
 
             <Card className="max-w-xl">
                 <CardHeader>
