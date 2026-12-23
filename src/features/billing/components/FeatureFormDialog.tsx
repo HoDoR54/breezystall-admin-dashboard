@@ -72,7 +72,7 @@ export function FeatureFormDialog({
         reset,
         setError,
         control,
-        formState: { errors },
+        formState: { errors, isDirty },
     } = useForm<FeatureFormValues>({
         resolver: zodResolver(featureSchema),
         defaultValues: EMPTY_VALUES,
@@ -95,6 +95,7 @@ export function FeatureFormDialog({
     }, [open, feature, reset])
 
     const onSubmit = async (values: FeatureFormValues) => {
+        if (isEdit && !isDirty) return
         const body = {
             code: values.code.trim(),
             name: values.name.trim(),
@@ -248,7 +249,10 @@ export function FeatureFormDialog({
                         >
                             Cancel
                         </Button>
-                        <Button type="submit" disabled={pending}>
+                        <Button
+                            type="submit"
+                            disabled={pending || (isEdit && !isDirty)}
+                        >
                             {pending && <Loader2 className="animate-spin" />}
                             {isEdit ? "Save changes" : "Create feature"}
                         </Button>

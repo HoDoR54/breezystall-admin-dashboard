@@ -115,7 +115,7 @@ export function PlanForm({ plan }: { plan?: Plan }) {
         reset,
         setError,
         control,
-        formState: { errors },
+        formState: { errors, isDirty },
     } = useForm<PlanFormValues>({
         resolver: zodResolver(planSchema),
         defaultValues: {
@@ -162,6 +162,21 @@ export function PlanForm({ plan }: { plan?: Plan }) {
     }, [planItemsQuery.data])
     const labelFor = (featureId: string) =>
         labels[featureId] ?? cmsLabels[featureId] ?? ""
+
+    const initialLimits = useMemo(() => limitsFromPlan(plan), [plan])
+    const limitsDirty = useMemo(() => {
+        const currentKeys = Object.keys(limits).sort()
+        const initialKeys = Object.keys(initialLimits).sort()
+        return (
+            currentKeys.length !== initialKeys.length ||
+            currentKeys.some((key) => limits[key] !== initialLimits[key])
+        )
+    }, [limits, initialLimits])
+    const labelsDirty = Object.entries(labels).some(
+        ([featureId, value]) =>
+            value.trim() !== (cmsLabels[featureId] ?? "")
+    )
+    const hasChanges = isDirty || limitsDirty || labelsDirty
 
     const syncWebsiteItems = async (planId: string) => {
         // Website bullets follow the features included in this form: a
@@ -221,6 +236,7 @@ export function PlanForm({ plan }: { plan?: Plan }) {
     }
 
     const onSubmit = async (values: PlanFormValues) => {
+        if (isEdit && !hasChanges) return
         const featureIds = Object.keys(limits)
         for (const featureId of featureIds) {
             const raw = limits[featureId]
@@ -714,7 +730,10 @@ export function PlanForm({ plan }: { plan?: Plan }) {
                 >
                     Cancel
                 </Button>
-                <Button type="submit" disabled={pending}>
+                <Button
+                    type="submit"
+                    disabled={pending || (isEdit && !hasChanges)}
+                >
                     {pending && <Loader2 className="animate-spin" />}
                     {isEdit ? "Save changes" : "Create plan"}
                 </Button>

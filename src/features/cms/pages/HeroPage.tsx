@@ -125,7 +125,7 @@ export default function HeroPage() {
         register,
         handleSubmit,
         reset,
-        formState: { errors, isSubmitting },
+        formState: { errors, isDirty, isSubmitting },
     } = useForm<HeroFormValues>({
         resolver: zodResolver(heroSchema),
         defaultValues: { headline: "", headlineAccent: "", subheadline: "" },
@@ -161,7 +161,11 @@ export default function HeroPage() {
             }
         }
 
+    const hasChanges =
+        isDirty || desktopFile !== null || mobileFile !== null
+
     const onSubmit = async (values: HeroFormValues) => {
+        if (!hasChanges) return
         try {
             await updateHome.mutateAsync({
                 headline: values.headline.trim(),
@@ -272,7 +276,10 @@ export default function HeroPage() {
                 </div>
 
                 <div className="flex justify-end gap-2 pt-2">
-                    <Button type="submit" disabled={isSubmitting}>
+                    <Button
+                        type="submit"
+                        disabled={isSubmitting || !hasChanges}
+                    >
                         {isSubmitting && (
                             <Loader2 className="animate-spin" />
                         )}

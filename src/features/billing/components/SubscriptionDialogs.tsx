@@ -346,7 +346,7 @@ export function SubscriptionStatusDialog({
     const updateStatus = useUpdateSubscriptionStatus()
 
     const onSubmit = async () => {
-        if (!subscription) return
+        if (!subscription || status === subscription.status) return
         try {
             await updateStatus.mutateAsync({
                 id: subscription.id,
@@ -419,7 +419,13 @@ export function SubscriptionStatusDialog({
                     >
                         Cancel
                     </Button>
-                    <Button onClick={onSubmit} disabled={updateStatus.isPending}>
+                    <Button
+                        onClick={onSubmit}
+                        disabled={
+                            updateStatus.isPending ||
+                            status === subscription?.status
+                        }
+                    >
                         {updateStatus.isPending && (
                             <Loader2 className="animate-spin" />
                         )}

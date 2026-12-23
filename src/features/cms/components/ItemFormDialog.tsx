@@ -64,7 +64,7 @@ export function ItemFormDialog({
         handleSubmit,
         reset,
         setError,
-        formState: { errors, isSubmitting },
+        formState: { errors, isDirty, isSubmitting },
     } = useForm<ItemFormValues>({
         resolver: zodResolver(schema),
         defaultValues: { heading: "", body: "" },
@@ -81,6 +81,7 @@ export function ItemFormDialog({
     }, [open, item, reset])
 
     const submit = async (values: ItemFormValues) => {
+        if (isEdit && !isDirty) return
         try {
             await onSubmit({
                 heading: values.heading.trim(),
@@ -170,7 +171,10 @@ export function ItemFormDialog({
                         >
                             Cancel
                         </Button>
-                        <Button type="submit" disabled={isSubmitting}>
+                        <Button
+                            type="submit"
+                            disabled={isSubmitting || (isEdit && !isDirty)}
+                        >
                             {isSubmitting && (
                                 <Loader2 className="animate-spin" />
                             )}
