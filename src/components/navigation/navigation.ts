@@ -8,24 +8,19 @@ import {
     Layers,
     LayoutDashboard,
     ListChecks,
+    Mail,
     Repeat,
     ScrollText,
-    Settings,
     ShieldCheck,
     Users,
+    Wallet,
     type LucideIcon,
 } from "lucide-react"
-
-export interface NavChild {
-    title: string
-    href: string
-}
 
 export interface NavItem {
     title: string
     href?: string
     icon: LucideIcon
-    children?: NavChild[]
     /** Path prefixes that must NOT mark this item active (sibling pages sharing the href prefix). */
     excludePaths?: string[]
 }
@@ -98,15 +93,13 @@ export const navigation: NavSection[] = [
         ],
     },
     {
-        title: "Platform",
+        title: "Settings",
         items: [
+            { title: "SMTP", href: "/settings/smtp", icon: Mail },
             {
-                title: "Settings",
-                icon: Settings,
-                children: [
-                    { title: "SMTP", href: "/settings/smtp" },
-                    { title: "Payment Credentials", href: "/settings/payment-credentials" },
-                ],
+                title: "Payment Credentials",
+                href: "/settings/payment-credentials",
+                icon: Wallet,
             },
         ],
     },

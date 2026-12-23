@@ -29,14 +29,6 @@ function buildRouteMap(): NavRoute[] {
     const routes: NavRoute[] = []
     for (const section of navigation) {
         for (const item of section.items) {
-            if (item.children?.length) {
-                for (const child of item.children) {
-                    routes.push({
-                        href: child.href,
-                        labels: [section.title, item.title, child.title],
-                    })
-                }
-            }
             if (item.href) {
                 routes.push({
                     href: item.href,
