@@ -30,8 +30,8 @@ export function PageState({
             )}
         >
             <Icon className="size-12 text-muted-foreground" />
-            <div className="flex flex-col gap-1.5">
-                <p className="text-4xl mb-5 font-medium text-muted-foreground">
+            <div className="flex flex-col gap-1.5 items-center">
+                <p className="text-2xl mb-2 font-medium text-muted-foreground">
                     {title}
                 </p>
                 {description && (

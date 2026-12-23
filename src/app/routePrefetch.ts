@@ -1,6 +1,7 @@
 import { useAuthStore } from "@/features/auth/store"
 import { auditApi } from "@/features/audit/api"
 import { cmsApi } from "@/features/cms/api"
+import { dashboardApi } from "@/features/dashboard/api"
 import { featuresApi, plansApi, subscriptionsApi } from "@/features/billing/api"
 import { mailSettingsApi } from "@/features/settings/api"
 import { permissionsApi, rolesApi } from "@/features/rbac/api"
@@ -94,6 +95,11 @@ const plansAll = entry(
     () => plansApi.getAll(ALL_PARAMS),
     "plan:read"
 )
+const dashboardSummary = entry(
+    ["dashboard", "summary"],
+    () => dashboardApi.getSummary(),
+    "platform_dashboard:read"
+)
 const cmsHome = entry(["cms", "home"], () => cmsApi.getHome(), "cms:read")
 const cmsFeatures = entry(
     ["cms", "features"],
@@ -108,6 +114,7 @@ const cmsSteps = entry(
 const cmsFaqs = entry(["cms", "faqs"], () => cmsApi.listFaqs(), "cms:read")
 
 const ROUTE_PREFETCH: Record<string, PrefetchEntry[]> = {
+    "/": [dashboardSummary],
     "/users": [usersList, rolesAll],
     "/users/new": [rolesAll],
     "/users/:id/edit": [rolesAll],

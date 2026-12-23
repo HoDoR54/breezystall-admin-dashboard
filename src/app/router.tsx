@@ -29,6 +29,7 @@ import UpdateTenantPage from "@/features/tenants/pages/UpdateTenantPage";
 import CreateUserPage from "@/features/users/pages/CreateUserPage";
 import UpdateUserPage from "@/features/users/pages/UpdateUserPage";
 import UsersPage from "@/features/users/pages/UsersPage";
+import DashboardPage from "@/features/dashboard/pages/DashboardPage";
 import NotFoundPage from "./NotFoundPage";
 import ProtectedRoute from "./ProtectedRoute";
 import { prefetchForPath } from "./routePrefetch";
@@ -56,7 +57,7 @@ export const router = createBrowserRouter([
         children: [
           {
             index: true,
-            element: <>Dashboard</>,
+            element: <DashboardPage />,
           },
           {
             path: "content/hero",
