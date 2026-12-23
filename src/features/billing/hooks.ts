@@ -113,6 +113,29 @@ export function useDeletePlan() {
     })
 }
 
+export function useSetPlanActive() {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: ({ id, active }: { id: string; active: boolean }) =>
+            active ? plansApi.activate(id) : plansApi.deactivate(id),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["plans"] })
+        },
+    })
+}
+
+export function useTogglePlanRecommended() {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: (id: string) => plansApi.toggleRecommended(id),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["plans"] })
+        },
+    })
+}
+
 export function useSubscriptions(params: PageParams) {
     return useQuery({
         queryKey: ["subscriptions", params],

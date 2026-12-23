@@ -1,5 +1,6 @@
 import { useAuthStore } from "@/features/auth/store"
 import { auditApi } from "@/features/audit/api"
+import { cmsApi } from "@/features/cms/api"
 import { featuresApi, plansApi, subscriptionsApi } from "@/features/billing/api"
 import { mailSettingsApi } from "@/features/settings/api"
 import { permissionsApi, rolesApi } from "@/features/rbac/api"
@@ -88,6 +89,23 @@ const subscriptionsList = entry(
     () => subscriptionsApi.getAll(LIST_PARAMS),
     "subscription:read"
 )
+const plansAll = entry(
+    ["plans", ALL_PARAMS],
+    () => plansApi.getAll(ALL_PARAMS),
+    "plan:read"
+)
+const cmsHome = entry(["cms", "home"], () => cmsApi.getHome(), "cms:read")
+const cmsFeatures = entry(
+    ["cms", "features"],
+    () => cmsApi.listFeatures(),
+    "cms:read"
+)
+const cmsSteps = entry(
+    ["cms", "steps"],
+    () => cmsApi.listSteps(),
+    "cms:read"
+)
+const cmsFaqs = entry(["cms", "faqs"], () => cmsApi.listFaqs(), "cms:read")
 
 const ROUTE_PREFETCH: Record<string, PrefetchEntry[]> = {
     "/users": [usersList, rolesAll],
@@ -104,6 +122,12 @@ const ROUTE_PREFETCH: Record<string, PrefetchEntry[]> = {
     "/plans/new": [featureCatalog],
     "/plans/:id/edit": [featureCatalog],
     "/subscriptions": [subscriptionsList],
+    "/content/hero": [cmsHome],
+    "/content/features": [cmsFeatures],
+    "/content/how-it-works": [cmsSteps],
+    "/content/plan-bullets": [plansAll],
+    "/content/plan-bullets/:planId": [plansAll],
+    "/content/faqs": [cmsFaqs],
     "/settings/smtp": [mailSettings],
     "/audit-logs": [auditLogs, auditResources],
 }

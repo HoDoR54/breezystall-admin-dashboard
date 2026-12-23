@@ -1,5 +1,5 @@
 import { Plus, Search } from "lucide-react"
-import { useMemo, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 
 import { Can } from "@/features/auth/hooks"
@@ -19,7 +19,12 @@ import { toastApiError, toastSuccess } from "@/lib/toast"
 
 import type { Plan } from "../api"
 import { createPlanColumns } from "../columns"
-import { useDeletePlan, usePlans } from "../hooks"
+import {
+    useDeletePlan,
+    usePlans,
+    useSetPlanActive,
+    useTogglePlanRecommended,
+} from "../hooks"
 
 type StatusFilter = "all" | "active" | "inactive"
 
@@ -33,14 +38,53 @@ export default function PlansPage() {
 
     const plansQuery = usePlans({ page, size })
     const deletePlan = useDeletePlan()
+    const { mutateAsync: setPlanActive } = useSetPlanActive()
+    const { mutateAsync: togglePlanRecommendedApi } =
+        useTogglePlanRecommended()
+
+    const toggleActive = useCallback(
+        (plan: Plan) => {
+            setPlanActive({ id: plan.id, active: !plan.active })
+                .then(() =>
+                    toastSuccess(
+                        plan.active
+                            ? "Plan deactivated"
+                            : "Plan activated"
+                    )
+                )
+                .catch((error) =>
+                    toastApiError(error, "Failed to update plan.")
+                )
+        },
+        [setPlanActive]
+    )
+
+    const toggleRecommended = useCallback(
+        (plan: Plan) => {
+            togglePlanRecommendedApi(plan.id)
+                .then(() =>
+                    toastSuccess(
+                        plan.isRecommended
+                            ? "Plan is no longer recommended"
+                            : "Plan marked as recommended"
+                    )
+                )
+                .catch((error) =>
+                    toastApiError(error, "Failed to update plan.")
+                )
+        },
+        [togglePlanRecommendedApi]
+    )
 
     const columns = useMemo(
         () =>
             createPlanColumns({
                 onEdit: (plan) => navigate(`/plans/${plan.id}/edit`),
                 onDelete: setDeleteTarget,
+                onToggleActive: toggleActive,
+                onToggleRecommended: toggleRecommended,
             }),
-        [navigate]
+        [navigate, toggleActive, toggleRecommended]
     )
 
     const plans = useMemo(() => plansQuery.data?.data ?? [], [plansQuery.data])

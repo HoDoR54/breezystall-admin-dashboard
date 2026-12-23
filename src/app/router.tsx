@@ -2,11 +2,13 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 
 import AuthLayout from "@/layouts/AuthLayout";
 import AuditLogsPage from "@/features/audit/pages/AuditLogsPage";
-import AboutUsPage from "@/features/content/pages/AboutUsPage";
-import AnnouncementsPage from "@/features/content/pages/AnnouncementsPage";
-import BannersPage from "@/features/content/pages/BannersPage";
+import CmsFaqsPage from "@/features/cms/pages/CmsFaqsPage";
+import CmsFeaturesPage from "@/features/cms/pages/CmsFeaturesPage";
+import CmsStepsPage from "@/features/cms/pages/CmsStepsPage";
+import HeroPage from "@/features/cms/pages/HeroPage";
+import PlanBulletsDetailPage from "@/features/cms/pages/PlanBulletsDetailPage";
+import PlanBulletsPage from "@/features/cms/pages/PlanBulletsPage";
 import DashboardLayout from "@/layouts/DashboardLayout";
-import FaqsPage from "@/features/content/pages/FaqsPage";
 import CreatePlanPage from "@/features/billing/pages/CreatePlanPage";
 import FeaturesPage from "@/features/billing/pages/FeaturesPage";
 import LoginPage from "@/features/auth/LoginPage";
@@ -56,20 +58,28 @@ export const router = createBrowserRouter([
             element: <>Dashboard</>,
           },
           {
-            path: "banners",
-            element: <BannersPage />,
+            path: "content/hero",
+            element: <HeroPage />,
           },
           {
-            path: "about-us",
-            element: <AboutUsPage />,
+            path: "content/features",
+            element: <CmsFeaturesPage />,
           },
           {
-            path: "faqs",
-            element: <FaqsPage />,
+            path: "content/how-it-works",
+            element: <CmsStepsPage />,
           },
           {
-            path: "announcements",
-            element: <AnnouncementsPage />,
+            path: "content/plan-bullets",
+            element: <PlanBulletsPage />,
+          },
+          {
+            path: "content/plan-bullets/:planId",
+            element: <PlanBulletsDetailPage />,
+          },
+          {
+            path: "content/faqs",
+            element: <CmsFaqsPage />,
           },
           {
             path: "users",

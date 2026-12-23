@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod"
+import { useQueryClient } from "@tanstack/react-query"
 import { Loader2, Plus, Trash2 } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { Controller, useFieldArray, useForm } from "react-hook-form"
@@ -30,6 +31,8 @@ import { toastApiError, toastSuccess, toastWarning } from "@/lib/toast"
 
 import type { BillingInterval, Plan, PlanRequest } from "../api"
 import { useCreatePlan, useFeatures, useUpdatePlan } from "../hooks"
+import { cmsApi } from "../../cms/api"
+import { useCmsPlanItems } from "../../cms/hooks"
 
 const digits = (label: string) =>
     z
@@ -59,8 +62,7 @@ const planSchema = z.object({
     slug: z.string().trim().max(100, "Slug must not exceed 100 characters"),
     description: z.string(),
     trialDays: digits("Trial days"),
-    sortOrder: digits("Sort order"),
-    active: z.boolean(),
+    isRecommended: z.boolean(),
     prices: z
         .array(priceSchema)
         .min(1, "At least one price is required")
@@ -103,6 +105,9 @@ export function PlanForm({ plan }: { plan?: Plan }) {
     const [limits, setLimits] = useState<Record<string, string>>(() =>
         limitsFromPlan(plan)
     )
+    const [labels, setLabels] = useState<Record<string, string>>({})
+    const planItemsQuery = useCmsPlanItems(plan?.id)
+    const queryClient = useQueryClient()
 
     const {
         register,
@@ -118,8 +123,7 @@ export function PlanForm({ plan }: { plan?: Plan }) {
             slug: "",
             description: "",
             trialDays: "",
-            sortOrder: "0",
-            active: true,
+            isRecommended: false,
             prices: [EMPTY_PRICE],
         },
     })
@@ -136,8 +140,7 @@ export function PlanForm({ plan }: { plan?: Plan }) {
                 slug: plan.slug,
                 description: plan.description ?? "",
                 trialDays: plan.trialDays != null ? String(plan.trialDays) : "",
-                sortOrder: String(plan.sortOrder),
-                active: plan.active,
+                isRecommended: plan.isRecommended,
                 prices: plan.prices.map((price) => ({
                     interval: price.interval,
                     amount: String(price.amount),
@@ -147,6 +150,75 @@ export function PlanForm({ plan }: { plan?: Plan }) {
             })
         }
     }, [plan, reset])
+
+    // User edits live in `labels`; untouched fields fall back to the saved
+    // cms_plan_items labels so the inputs show current website bullets.
+    const cmsLabels = useMemo(() => {
+        const map: Record<string, string> = {}
+        for (const item of planItemsQuery.data ?? []) {
+            map[item.featureId] = item.label ?? ""
+        }
+        return map
+    }, [planItemsQuery.data])
+    const labelFor = (featureId: string) =>
+        labels[featureId] ?? cmsLabels[featureId] ?? ""
+
+    const syncWebsiteItems = async (planId: string) => {
+        // Website bullets follow the features included in this form: a
+        // non-empty label creates/updates a cms_plan_items row, an empty one
+        // removes it. Ordering follows the catalog order.
+        const catalogOrder = catalogFeatures.map((feature) => feature.id)
+        const desired = catalogOrder
+            .filter((featureId) => featureId in limits)
+            .map((featureId) => ({
+                featureId,
+                label: labelFor(featureId).trim(),
+            }))
+            .filter((entry) => entry.label !== "")
+            .map((entry, index) => ({ ...entry, sortOrder: index }))
+
+        const existing = await cmsApi.listPlanItems(planId)
+        const desiredFeatureIds = new Set(
+            desired.map((entry) => entry.featureId)
+        )
+
+        await Promise.all([
+            ...existing
+                .filter((item) => !desiredFeatureIds.has(item.featureId))
+                .map((item) => cmsApi.removePlanItem(item.id)),
+            ...desired.map((entry) => {
+                const current = existing.find(
+                    (item) => item.featureId === entry.featureId
+                )
+                if (!current) {
+                    return cmsApi.createPlanItem({
+                        planId,
+                        featureId: entry.featureId,
+                        label: entry.label,
+                        sortOrder: entry.sortOrder,
+                        visible: true,
+                    })
+                }
+                if (
+                    current.label !== entry.label ||
+                    current.sortOrder !== entry.sortOrder
+                ) {
+                    return cmsApi.updatePlanItem(current.id, {
+                        planId,
+                        featureId: entry.featureId,
+                        label: entry.label,
+                        sortOrder: entry.sortOrder,
+                        visible: current.visible,
+                    })
+                }
+                return Promise.resolve()
+            }),
+        ])
+
+        queryClient.invalidateQueries({
+            queryKey: ["cms", "plan-items", planId],
+        })
+    }
 
     const onSubmit = async (values: PlanFormValues) => {
         const featureIds = Object.keys(limits)
@@ -167,10 +239,7 @@ export function PlanForm({ plan }: { plan?: Plan }) {
             trialDays: values.trialDays.trim()
                 ? Number(values.trialDays)
                 : null,
-            active: values.active,
-            sortOrder: values.sortOrder.trim()
-                ? Number(values.sortOrder)
-                : 0,
+            isRecommended: values.isRecommended,
             prices: values.prices.map((price) => ({
                 interval: price.interval,
                 amount: Number(price.amount),
@@ -187,12 +256,26 @@ export function PlanForm({ plan }: { plan?: Plan }) {
         }
 
         try {
+            let savedPlanId: string
             if (isEdit && plan) {
-                await updatePlan.mutateAsync({ id: plan.id, body })
+                const saved = await updatePlan.mutateAsync({
+                    id: plan.id,
+                    body,
+                })
+                savedPlanId = saved.id
                 toastSuccess("Plan updated")
             } else {
-                await createPlan.mutateAsync(body)
+                const saved = await createPlan.mutateAsync(body)
+                savedPlanId = saved.id
                 toastSuccess("Plan created")
+            }
+
+            try {
+                await syncWebsiteItems(savedPlanId)
+            } catch {
+                toastWarning(
+                    "Plan saved, but website bullets failed to sync — check Content Management → Plan Bullets."
+                )
             }
             navigate("/plans")
         } catch (error) {
@@ -206,7 +289,6 @@ export function PlanForm({ plan }: { plan?: Plan }) {
                     "slug",
                     "description",
                     "trialDays",
-                    "sortOrder",
                 ] as const) {
                     const message = error.validationErrors?.[field]
                     if (message) {
@@ -299,7 +381,7 @@ export function PlanForm({ plan }: { plan?: Plan }) {
                         )}
                     </div>
 
-                    <div className="grid gap-4 sm:grid-cols-3">
+                    <div className="grid gap-4 sm:grid-cols-2">
                         <div className="flex flex-col gap-1.5">
                             <Label htmlFor="plan-trial-days">
                                 Trial days
@@ -320,40 +402,24 @@ export function PlanForm({ plan }: { plan?: Plan }) {
                             )}
                         </div>
 
-                        <div className="flex flex-col gap-1.5">
-                            <Label htmlFor="plan-sort-order">
-                                Sort order
-                            </Label>
-                            <Input
-                                id="plan-sort-order"
-                                type="number"
-                                min={0}
-                                inputMode="numeric"
-                                aria-invalid={!!errors.sortOrder}
-                                {...register("sortOrder")}
+                        <div className="flex flex-col gap-2 pt-7">
+                            <Controller
+                                name="isRecommended"
+                                control={control}
+                                render={({ field }) => (
+                                    <label className="flex items-center gap-2 text-sm">
+                                        <Checkbox
+                                            checked={field.value}
+                                            onCheckedChange={(checked) =>
+                                                field.onChange(checked === true)
+                                            }
+                                        />
+                                        Recommended — highlighted on the
+                                        website (only one plan)
+                                    </label>
+                                )}
                             />
-                            {errors.sortOrder && (
-                                <p className="text-sm text-destructive">
-                                    {errors.sortOrder.message}
-                                </p>
-                            )}
                         </div>
-
-                        <Controller
-                            name="active"
-                            control={control}
-                            render={({ field }) => (
-                                <label className="flex items-center gap-2 pt-7 text-sm">
-                                    <Checkbox
-                                        checked={field.value}
-                                        onCheckedChange={(checked) =>
-                                            field.onChange(checked === true)
-                                        }
-                                    />
-                                    Active — available for subscription
-                                </label>
-                            )}
-                        />
                     </div>
                 </CardContent>
             </Card>
@@ -511,7 +577,9 @@ export function PlanForm({ plan }: { plan?: Plan }) {
                     <CardTitle>Included features</CardTitle>
                     <CardDescription>
                         Check a feature to include it. Optionally set a limit —
-                        leave empty for unlimited.
+                        leave empty for unlimited. A website label adds a
+                        public-facing bullet to the pricing card; leave empty
+                        to hide it.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col p-0">
@@ -565,32 +633,63 @@ export function PlanForm({ plan }: { plan?: Plan }) {
                                         </code>
                                     </label>
                                     {checked && (
-                                        <div className="flex items-center gap-2">
-                                            <Label
-                                                htmlFor={`limit-${feature.id}`}
-                                                className="text-xs text-muted-foreground"
-                                            >
-                                                Limit
-                                            </Label>
-                                            <Input
-                                                id={`limit-${feature.id}`}
-                                                type="number"
-                                                min={0}
-                                                inputMode="numeric"
-                                                placeholder="Unlimited"
-                                                className="h-8 w-28"
-                                                value={limits[feature.id]}
-                                                onChange={(event) =>
-                                                    setLimits(
-                                                        (current) => ({
-                                                            ...current,
-                                                            [feature.id]:
-                                                                event.target
-                                                                    .value,
-                                                        })
-                                                    )
-                                                }
-                                            />
+                                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                                            <div className="flex items-center gap-2">
+                                                <Label
+                                                    htmlFor={`limit-${feature.id}`}
+                                                    className="text-xs text-muted-foreground"
+                                                >
+                                                    Limit
+                                                </Label>
+                                                <Input
+                                                    id={`limit-${feature.id}`}
+                                                    type="number"
+                                                    min={0}
+                                                    inputMode="numeric"
+                                                    placeholder="Unlimited"
+                                                    className="h-8 w-28"
+                                                    value={limits[feature.id]}
+                                                    onChange={(event) =>
+                                                        setLimits(
+                                                            (current) => ({
+                                                                ...current,
+                                                                [feature.id]:
+                                                                    event
+                                                                        .target
+                                                                        .value,
+                                                            })
+                                                        )
+                                                    }
+                                                />
+                                            </div>
+                                            <div className="flex min-w-56 flex-1 items-center gap-2">
+                                                <Label
+                                                    htmlFor={`label-${feature.id}`}
+                                                    className="text-xs whitespace-nowrap text-muted-foreground"
+                                                >
+                                                    Website label
+                                                </Label>
+                                                <Input
+                                                    id={`label-${feature.id}`}
+                                                    autoComplete="off"
+                                                    placeholder="e.g. 1 chat channel"
+                                                    className="h-8"
+                                                    value={labelFor(
+                                                        feature.id
+                                                    )}
+                                                    onChange={(event) =>
+                                                        setLabels(
+                                                            (current) => ({
+                                                                ...current,
+                                                                [feature.id]:
+                                                                    event
+                                                                        .target
+                                                                        .value,
+                                                            })
+                                                        )
+                                                    }
+                                                />
+                                            </div>
                                         </div>
                                     )}
                                 </div>

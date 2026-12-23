@@ -4,12 +4,10 @@ import {
     CreditCard,
     History,
     Image,
-    Info,
     KeyRound,
     Layers,
     LayoutDashboard,
     ListChecks,
-    Megaphone,
     Repeat,
     ScrollText,
     Settings,
@@ -66,10 +64,23 @@ export const navigation: NavSection[] = [
     {
         title: "Content Management",
         items: [
-            { title: "Banners", href: "/banners", icon: Image },
-            { title: "About Us", href: "/about-us", icon: Info },
-            { title: "FAQs", href: "/faqs", icon: CircleHelp },
-            { title: "Announcements", href: "/announcements", icon: Megaphone },
+            { title: "Hero", href: "/content/hero", icon: Image },
+            {
+                title: "Feature Cards",
+                href: "/content/features",
+                icon: ListChecks,
+            },
+            {
+                title: "How It Works",
+                href: "/content/how-it-works",
+                icon: Repeat,
+            },
+            {
+                title: "Plan Bullets",
+                href: "/content/plan-bullets",
+                icon: Layers,
+            },
+            { title: "FAQs", href: "/content/faqs", icon: CircleHelp },
         ],
     },
     {

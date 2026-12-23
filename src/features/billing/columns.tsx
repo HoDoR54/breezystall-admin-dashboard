@@ -1,10 +1,24 @@
 import { createColumnHelper } from "@tanstack/react-table"
-import { Eye, Pencil, Trash2 } from "lucide-react"
+import {
+    CirclePause,
+    CirclePlay,
+    Eye,
+    MoreVertical,
+    Pencil,
+    Star,
+    Trash2,
+} from "lucide-react"
 
 import { Can } from "@/features/auth/hooks"
 import type { DataTableFeatures } from "@/components/data-table"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import {
     Tooltip,
     TooltipContent,
@@ -170,15 +184,27 @@ export function createFeatureColumns({
 interface PlanColumnActions {
     onEdit: (plan: Plan) => void
     onDelete: (plan: Plan) => void
+    onToggleActive: (plan: Plan) => void
+    onToggleRecommended: (plan: Plan) => void
 }
 
-export function createPlanColumns({ onEdit, onDelete }: PlanColumnActions) {
+export function createPlanColumns({
+    onEdit,
+    onDelete,
+    onToggleActive,
+    onToggleRecommended,
+}: PlanColumnActions) {
     return planColumnHelper.columns([
         planColumnHelper.accessor("name", {
             header: "Name",
             cell: ({ row }) => (
                 <div className="flex flex-col">
-                    <span className="font-medium">{row.original.name}</span>
+                    <span className="flex items-center gap-2 font-medium">
+                        {row.original.name}
+                        {row.original.isRecommended && (
+                            <Badge variant="secondary">Recommended</Badge>
+                        )}
+                    </span>
                     <code className="text-xs text-muted-foreground">
                         {row.original.slug}
                     </code>
@@ -281,6 +307,68 @@ export function createPlanColumns({ onEdit, onDelete }: PlanColumnActions) {
                                 <Trash2 className="size-4" />
                             </TooltipTrigger>
                             <TooltipContent>Delete</TooltipContent>
+                        </Tooltip>
+                    </Can>
+                    <Can permission="plan:update">
+                        <Tooltip>
+                            <TooltipTrigger
+                                render={<span className="inline-flex" />}
+                            >
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger
+                                        render={
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                aria-label="Plan actions"
+                                            />
+                                        }
+                                    >
+                                        <MoreVertical className="size-4" />
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent
+                                        align="end"
+                                        className="w-52"
+                                    >
+                                        <DropdownMenuItem
+                                            onClick={() =>
+                                                onToggleActive(row.original)
+                                            }
+                                        >
+                                            {row.original.active ? (
+                                                <>
+                                                    <CirclePause />
+                                                    Deactivate
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <CirclePlay />
+                                                    Activate
+                                                </>
+                                            )}
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem
+                                            onClick={() =>
+                                                onToggleRecommended(
+                                                    row.original
+                                                )
+                                            }
+                                        >
+                                            <Star
+                                                className={
+                                                    row.original.isRecommended
+                                                        ? "fill-warning text-warning"
+                                                        : ""
+                                                }
+                                            />
+                                            {row.original.isRecommended
+                                                ? "Remove recommended"
+                                                : "Mark as recommended"}
+                                        </DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                            </TooltipTrigger>
+                            <TooltipContent>More</TooltipContent>
                         </Tooltip>
                     </Can>
                 </div>

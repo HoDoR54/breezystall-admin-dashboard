@@ -56,6 +56,7 @@ export interface Plan {
     description: string | null
     trialDays: number | null
     active: boolean
+    isRecommended: boolean
     sortOrder: number
     prices: PlanPrice[]
     features: PlanFeature[]
@@ -82,6 +83,7 @@ export interface PlanRequest {
     description?: string | null
     trialDays?: number | null
     active?: boolean
+    isRecommended?: boolean | null
     sortOrder?: number | null
     prices: PlanPriceRequest[]
     features?: PlanFeatureRequest[]
@@ -174,6 +176,23 @@ export const plansApi = {
             .then((res) => res.data.data),
 
     remove: (id: string) => api.delete(`/platform/plans/${id}`),
+
+    activate: (id: string) =>
+        api
+            .post<ApiResponse<Plan>>(`/platform/plans/${id}/activate`)
+            .then((res) => res.data.data),
+
+    deactivate: (id: string) =>
+        api
+            .post<ApiResponse<Plan>>(`/platform/plans/${id}/deactivate`)
+            .then((res) => res.data.data),
+
+    toggleRecommended: (id: string) =>
+        api
+            .post<ApiResponse<Plan>>(
+                `/platform/plans/${id}/toggle-recommended`
+            )
+            .then((res) => res.data.data),
 }
 
 export const subscriptionsApi = {
