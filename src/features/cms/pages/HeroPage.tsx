@@ -14,6 +14,7 @@ import { toastApiError, toastSuccess } from "@/lib/toast"
 
 import { useCmsHome, useUpdateCmsHome } from "../hooks"
 import { HeroPreview } from "../components/preview/HeroPreview"
+import { ImageCropDialog } from "../components/ImageCropDialog"
 
 const heroSchema = z.object({
     headline: z
@@ -33,23 +34,29 @@ const RATIO_CHECKS = {
     mobile: { ratio: 9 / 19, tolerance: 0.05, label: "9:19" },
 } as const
 
-function ratioError(file: File, kind: keyof typeof RATIO_CHECKS) {
+function checkRatio(
+    file: File,
+    kind: keyof typeof RATIO_CHECKS
+): Promise<{ error: string | null; needsCrop: boolean }> {
     const { ratio, tolerance, label } = RATIO_CHECKS[kind]
-    return new Promise<string | null>((resolve) => {
+    return new Promise((resolve) => {
         const url = URL.createObjectURL(file)
         const image = new Image()
         image.onload = () => {
             URL.revokeObjectURL(url)
             const actual = image.naturalWidth / image.naturalHeight
-            resolve(
-                Math.abs(actual - ratio) / ratio <= tolerance
-                    ? null
-                    : `Image must be close to ${label} (got ${image.naturalWidth}×${image.naturalHeight})`
-            )
+            if (Math.abs(actual - ratio) / ratio <= tolerance) {
+                resolve({ error: null, needsCrop: false })
+            } else {
+                resolve({
+                    error: `Image must be close to ${label} — crop it below or choose another`,
+                    needsCrop: true,
+                })
+            }
         }
         image.onerror = () => {
             URL.revokeObjectURL(url)
-            resolve("File is not a readable image")
+            resolve({ error: "File is not a readable image", needsCrop: false })
         }
         image.src = url
     })
@@ -121,6 +128,10 @@ export default function HeroPage() {
     const [mobilePreview, setMobilePreview] = useState<string | null>(null)
     const [desktopError, setDesktopError] = useState<string | null>(null)
     const [mobileError, setMobileError] = useState<string | null>(null)
+    const [cropRequest, setCropRequest] = useState<{
+        file: File
+        kind: keyof typeof RATIO_CHECKS
+    } | null>(null)
 
     const {
         register,
@@ -151,17 +162,46 @@ export default function HeroPage() {
             setError: (e: string | null) => void
         ) =>
         async (file: File | null) => {
-            setFile(file)
-            setPreview(file ? URL.createObjectURL(file) : null)
             setError(null)
-            if (!file) return
-            const message = await ratioError(file, kind)
-            if (message) {
+            if (!file) {
                 setFile(null)
                 setPreview(null)
-                setError(message)
+                return
+            }
+            const { error, needsCrop } = await checkRatio(file, kind)
+            if (needsCrop) {
+                setError(error)
+                setCropRequest({ file, kind })
+            } else if (error) {
+                setFile(null)
+                setPreview(null)
+                setError(error)
+            } else {
+                setFile(file)
+                setPreview(URL.createObjectURL(file))
             }
         }
+
+    const applyCropped = (file: File) => {
+        const preview = URL.createObjectURL(file)
+        if (cropRequest?.kind === "desktop") {
+            setDesktopFile(file)
+            setDesktopPreview(preview)
+            setDesktopError(null)
+        } else {
+            setMobileFile(file)
+            setMobilePreview(preview)
+            setMobileError(null)
+        }
+        setCropRequest(null)
+    }
+
+    const cancelCrop = () => {
+        const kind = cropRequest?.kind
+        setCropRequest(null)
+        if (kind === "desktop") setDesktopError(null)
+        else if (kind === "mobile") setMobileError(null)
+    }
 
     const hasChanges =
         isDirty || desktopFile !== null || mobileFile !== null
@@ -306,6 +346,21 @@ export default function HeroPage() {
                 mobileImageUrl={mobilePreview ?? home?.mobileImageUrl ?? null}
             />
             </div>
+
+            {cropRequest && (
+                <ImageCropDialog
+                    file={cropRequest.file}
+                    aspect={RATIO_CHECKS[cropRequest.kind].ratio}
+                    title={
+                        cropRequest.kind === "desktop"
+                            ? "Crop desktop image"
+                            : "Crop mobile image"
+                    }
+                    description={`Drag and zoom to select a ${RATIO_CHECKS[cropRequest.kind].label} area.`}
+                    onCropped={applyCropped}
+                    onCancel={cancelCrop}
+                />
+            )}
         </div>
     )
 }
