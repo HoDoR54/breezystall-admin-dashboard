@@ -36,23 +36,18 @@ const ACTION_COPY = {
     confirmLabel: "Suspend tenant",
     success: "Tenant suspended",
     fallback: "Failed to suspend tenant.",
-    description:
-      "Tenant users will be unable to sign in until the tenant is reactivated.",
   },
   unsuspend: {
     title: "Reactivate tenant",
     confirmLabel: "Reactivate tenant",
     success: "Tenant reactivated",
     fallback: "Failed to reactivate tenant.",
-    description: "Tenant users will be able to sign in again.",
   },
   migrate: {
     title: "Migrate tenant database",
     confirmLabel: "Run migrations",
     success: "Tenant migrations completed",
     fallback: "Failed to migrate tenant database.",
-    description:
-      "Run pending tenant database migrations. This is safe to repeat.",
   },
 } as const
 
@@ -229,7 +224,6 @@ export default function TenantsPage() {
           if (!open) setActionTarget(null)
         }}
         title={actionCopy?.title ?? "Tenant action"}
-        description={actionCopy?.description}
         confirmLabel={actionCopy?.confirmLabel ?? "Confirm"}
         variant={actionTarget?.action === "suspend" ? "destructive" : "default"}
         loading={isActionPending}

@@ -253,7 +253,6 @@ export default function UpdateUserPage() {
           if (!open) setConfirmValues(null);
         }}
         title="Update user"
-        description="Review the changes before saving."
         confirmLabel="Save changes"
         onConfirm={() =>
           confirmValues ? submitUser(confirmValues) : undefined

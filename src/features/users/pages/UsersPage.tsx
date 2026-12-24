@@ -158,7 +158,6 @@ export default function UsersPage() {
           if (!open) setDeleteTarget(null);
         }}
         title="Delete user"
-        description="This action cannot be undone. The user will lose access immediately."
         confirmLabel="Delete user"
         variant="destructive"
         onConfirm={async () => {

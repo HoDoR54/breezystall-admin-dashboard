@@ -173,7 +173,6 @@ export default function FeaturesPage() {
                     if (!open) setDeleteTarget(null)
                 }}
                 title="Delete feature"
-                description="This action cannot be undone. Features assigned to plans cannot be deleted."
                 confirmLabel="Delete feature"
                 variant="destructive"
                 onConfirm={async () => {

@@ -195,7 +195,6 @@ export default function RolesPage() {
                     if (!open) setDeleteTarget(null)
                 }}
                 title="Delete role"
-                description="This action cannot be undone. Roles assigned to users cannot be deleted."
                 confirmLabel="Delete role"
                 variant="destructive"
                 onConfirm={async () => {

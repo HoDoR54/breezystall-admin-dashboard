@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button"
 import {
     Card,
     CardContent,
-    CardDescription,
     CardHeader,
     CardTitle,
 } from "@/components/ui/card"
@@ -73,9 +72,6 @@ export default function LoginPage() {
             <CardHeader className="items-center text-center">
                 <Logo className="mb-3 h-12 w-12" />
                 <CardTitle className="text-xl">Sign in</CardTitle>
-                <CardDescription>
-                    Platform administration console
-                </CardDescription>
             </CardHeader>
             <CardContent>
                 <form

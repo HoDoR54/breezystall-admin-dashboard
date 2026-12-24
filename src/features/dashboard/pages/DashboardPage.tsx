@@ -14,7 +14,6 @@ import { Badge } from "@/components/ui/badge"
 import {
     Card,
     CardContent,
-    CardDescription,
     CardHeader,
     CardTitle,
 } from "@/components/ui/card"
@@ -115,12 +114,10 @@ function MetricStrip({ summary }: { summary: DashboardSummary }) {
 
 function ChartCard({
     title,
-    description,
     className,
     children,
 }: {
     title: string
-    description: string
     className?: string
     children: ReactNode
 }) {
@@ -128,7 +125,6 @@ function ChartCard({
         <Card className={className}>
             <CardHeader>
                 <CardTitle>{title}</CardTitle>
-                <CardDescription>{description}</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-1 flex-col">{children}</CardContent>
         </Card>
@@ -361,9 +357,6 @@ function Attention({ items, className }: { items: DashboardAttentionItem[]; clas
         <Card className={className}>
             <CardHeader>
                 <CardTitle>Needs attention</CardTitle>
-                <CardDescription>
-                    {items.length === 0 ? "No open issues" : plural(items.length, "open issue")}
-                </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
                 {items.length === 0 ? (
@@ -451,11 +444,6 @@ function DashboardContent({ summary }: { summary: DashboardSummary }) {
                     {hasGrowth && (
                         <ChartCard
                             title="New tenants"
-                            description={
-                                kpis.suspendedTenants > 0
-                                    ? `Last 6 months. ${kpis.suspendedTenants} currently suspended`
-                                    : "Last 6 months"
-                            }
                             className={hasSubscriptions ? "lg:col-span-2" : "lg:col-span-3"}
                         >
                             <TenantGrowthChart data={tenantGrowth} />
@@ -464,7 +452,6 @@ function DashboardContent({ summary }: { summary: DashboardSummary }) {
                     {hasSubscriptions && (
                         <ChartCard
                             title="Subscriptions"
-                            description="Current status"
                             className={hasGrowth ? undefined : "lg:col-span-3"}
                         >
                             <SubscriptionMix kpis={kpis} />
@@ -477,7 +464,7 @@ function DashboardContent({ summary }: { summary: DashboardSummary }) {
                 <Attention items={attention} className="lg:col-span-2" />
                 <div className="flex flex-col gap-4">
                     {hasEndings && (
-                        <ChartCard title="Ending soon" description="Trials and billing periods, next 4 weeks">
+                        <ChartCard title="Ending soon">
                             <UpcomingEndings weeks={upcomingEndings} />
                         </ChartCard>
                     )}

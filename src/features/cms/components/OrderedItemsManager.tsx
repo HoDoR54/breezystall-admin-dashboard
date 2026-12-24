@@ -168,7 +168,6 @@ export function OrderedItemsManager({
                     if (!open) setDeleteTarget(null)
                 }}
                 title={`Delete ${headingLabel.toLowerCase()}`}
-                description="This action cannot be undone."
                 confirmLabel="Delete"
                 variant="destructive"
                 onConfirm={async () => {

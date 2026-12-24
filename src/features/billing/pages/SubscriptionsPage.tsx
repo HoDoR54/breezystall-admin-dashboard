@@ -205,11 +205,6 @@ export default function SubscriptionsPage() {
                     if (!open) setCancelTarget(null)
                 }}
                 title="Cancel subscription"
-                description={
-                    cancelTarget
-                        ? `${cancelTarget.tenantName} · ${cancelTarget.planName}`
-                        : undefined
-                }
                 confirmLabel={
                     cancelImmediate ? "Cancel immediately" : "Cancel at period end"
                 }
@@ -229,6 +224,11 @@ export default function SubscriptionsPage() {
                     }
                 }}
             >
+                {cancelTarget && (
+                    <p className="text-sm">
+                        {cancelTarget.tenantName} · {cancelTarget.planName}
+                    </p>
+                )}
                 <label className="flex items-center gap-2 text-sm">
                     <Checkbox
                         checked={cancelImmediate}

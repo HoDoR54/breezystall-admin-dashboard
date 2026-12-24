@@ -12,7 +12,6 @@ import {
     Card,
     CardAction,
     CardContent,
-    CardDescription,
     CardHeader,
     CardTitle,
 } from "@/components/ui/card"
@@ -184,9 +183,6 @@ export default function CreateRolePage() {
                 <Card>
                     <CardHeader>
                         <CardTitle>Role details</CardTitle>
-                        <CardDescription>
-                            The role name must be unique across the platform.
-                        </CardDescription>
                     </CardHeader>
                     <CardContent className="flex flex-col gap-4">
                         <div className="flex flex-col gap-1.5">
@@ -225,10 +221,6 @@ export default function CreateRolePage() {
                 <Card>
                     <CardHeader className="border-b">
                         <CardTitle>Permissions</CardTitle>
-                        <CardDescription>
-                            {selected.size} of {total} selected. Permission
-                            changes take effect within ~15 minutes.
-                        </CardDescription>
                         <CardAction>
                             <label className="flex items-center gap-2 text-sm font-medium">
                                 <Checkbox

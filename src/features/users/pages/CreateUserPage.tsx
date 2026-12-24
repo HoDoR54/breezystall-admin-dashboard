@@ -292,7 +292,6 @@ export default function CreateUserPage() {
                     if (!open) setConfirmValues(null)
                 }}
                 title="Create user"
-                description={`An email with the sign-in credentials will be sent to ${confirmValues?.email ?? ""}.`}
                 confirmLabel="Create user"
                 onConfirm={() =>
                     confirmValues ? submitUser(confirmValues) : undefined

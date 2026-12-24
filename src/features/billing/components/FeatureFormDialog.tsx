@@ -6,14 +6,7 @@ import { z } from "zod"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from "@/components/ui/dialog"
+import { FormDialog } from "@/components/FormDialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -34,12 +27,9 @@ const featureSchema = z.object({
         .trim()
         .min(1, "Feature name is required")
         .max(255, "Feature name must not exceed 255 characters"),
-    category: z
-        .string()
-        .trim()
-        .max(100, "Category must not exceed 100 characters"),
+    category: z.string().trim().max(100, "Category must not exceed 100 characters"),
     description: z.string(),
-    active: z.boolean(),
+    active: z.boolean()
 })
 
 type FeatureFormValues = z.infer<typeof featureSchema>
@@ -49,13 +39,13 @@ const EMPTY_VALUES: FeatureFormValues = {
     name: "",
     category: "",
     description: "",
-    active: true,
+    active: true
 }
 
 export function FeatureFormDialog({
     feature,
     open,
-    onOpenChange,
+    onOpenChange
 }: {
     feature: BillingFeature | null
     open: boolean
@@ -72,10 +62,10 @@ export function FeatureFormDialog({
         reset,
         setError,
         control,
-        formState: { errors, isDirty },
+        formState: { errors, isDirty }
     } = useForm<FeatureFormValues>({
         resolver: zodResolver(featureSchema),
-        defaultValues: EMPTY_VALUES,
+        defaultValues: EMPTY_VALUES
     })
 
     useEffect(() => {
@@ -87,7 +77,7 @@ export function FeatureFormDialog({
                           name: feature.name,
                           category: feature.category ?? "",
                           description: feature.description ?? "",
-                          active: feature.active,
+                          active: feature.active
                       }
                     : EMPTY_VALUES
             )
@@ -101,7 +91,7 @@ export function FeatureFormDialog({
             name: values.name.trim(),
             category: values.category.trim() || null,
             description: values.description.trim() || null,
-            active: values.active,
+            active: values.active
         }
 
         try {
@@ -114,17 +104,9 @@ export function FeatureFormDialog({
             }
             onOpenChange(false)
         } catch (error) {
-            if (
-                error instanceof ApiError &&
-                error.errorCode === "VALIDATION_ERROR"
-            ) {
+            if (error instanceof ApiError && error.errorCode === "VALIDATION_ERROR") {
                 let mapped = false
-                for (const field of [
-                    "code",
-                    "name",
-                    "category",
-                    "description",
-                ] as const) {
+                for (const field of ["code", "name", "category", "description"] as const) {
                     const message = error.validationErrors?.[field]
                     if (message) {
                         setError(field, { message })
@@ -133,132 +115,112 @@ export function FeatureFormDialog({
                 }
                 if (mapped) return
             }
-            toastApiError(
-                error,
-                isEdit ? "Failed to update feature." : "Failed to create feature."
-            )
+            toastApiError(error, isEdit ? "Failed to update feature." : "Failed to create feature.")
         }
     }
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-lg">
-                <DialogHeader>
-                    <DialogTitle>
-                        {isEdit ? "Edit feature" : "New feature"}
-                    </DialogTitle>
-                    <DialogDescription>
-                        Features are the building blocks assigned to
-                        subscription plans.
-                    </DialogDescription>
-                </DialogHeader>
-
-                <form
-                    onSubmit={handleSubmit(onSubmit)}
-                    className="flex flex-col gap-4"
-                    noValidate
-                >
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="flex flex-col gap-1.5">
-                            <Label htmlFor="feature-code">Code</Label>
-                            <Input
-                                id="feature-code"
-                                autoComplete="off"
-                                placeholder="e.g. ANALYTICS"
-                                aria-invalid={!!errors.code}
-                                {...register("code")}
-                            />
-                            {errors.code && (
-                                <p className="text-sm text-destructive">
-                                    {errors.code.message}
-                                </p>
-                            )}
-                        </div>
-
-                        <div className="flex flex-col gap-1.5">
-                            <Label htmlFor="feature-name">Name</Label>
-                            <Input
-                                id="feature-name"
-                                autoComplete="off"
-                                aria-invalid={!!errors.name}
-                                {...register("name")}
-                            />
-                            {errors.name && (
-                                <p className="text-sm text-destructive">
-                                    {errors.name.message}
-                                </p>
-                            )}
-                        </div>
-                    </div>
-
+        <FormDialog
+            open={open}
+            onOpenChange={onOpenChange}
+            title={isEdit ? "Edit feature" : "New feature"}
+            footer={
+                <>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => onOpenChange(false)}
+                        disabled={pending}
+                    >
+                        Cancel
+                    </Button>
+                    <Button
+                        type="submit"
+                        form="feature-form"
+                        disabled={pending || (isEdit && !isDirty)}
+                    >
+                        {pending && <Loader2 className="animate-spin" />}
+                        {isEdit ? "Save changes" : "Create feature"}
+                    </Button>
+                </>
+            }
+        >
+            <form
+                id="feature-form"
+                onSubmit={handleSubmit(onSubmit)}
+                className="flex flex-col gap-4"
+                noValidate
+            >
+                <div className="grid gap-4 sm:grid-cols-2">
                     <div className="flex flex-col gap-1.5">
-                        <Label htmlFor="feature-category">Category</Label>
+                        <Label htmlFor="feature-code">Code</Label>
                         <Input
-                            id="feature-category"
+                            id="feature-code"
                             autoComplete="off"
-                            placeholder="Optional grouping"
-                            aria-invalid={!!errors.category}
-                            {...register("category")}
+                            placeholder="e.g. ANALYTICS"
+                            aria-invalid={!!errors.code}
+                            {...register("code")}
                         />
-                        {errors.category && (
-                            <p className="text-sm text-destructive">
-                                {errors.category.message}
-                            </p>
+                        {errors.code && (
+                            <p className="text-sm text-destructive">{errors.code.message}</p>
                         )}
                     </div>
 
                     <div className="flex flex-col gap-1.5">
-                        <Label htmlFor="feature-description">
-                            Description
-                        </Label>
-                        <Textarea
-                            id="feature-description"
-                            rows={3}
-                            aria-invalid={!!errors.description}
-                            {...register("description")}
+                        <Label htmlFor="feature-name">Name</Label>
+                        <Input
+                            id="feature-name"
+                            autoComplete="off"
+                            aria-invalid={!!errors.name}
+                            {...register("name")}
                         />
-                        {errors.description && (
-                            <p className="text-sm text-destructive">
-                                {errors.description.message}
-                            </p>
+                        {errors.name && (
+                            <p className="text-sm text-destructive">{errors.name.message}</p>
                         )}
                     </div>
+                </div>
 
-                    <Controller
-                        name="active"
-                        control={control}
-                        render={({ field }) => (
-                            <label className="flex items-center gap-2 text-sm">
-                                <Checkbox
-                                    checked={field.value}
-                                    onCheckedChange={(checked) =>
-                                        field.onChange(checked === true)
-                                    }
-                                />
-                                Active — include this feature in the catalog
-                            </label>
-                        )}
+                <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="feature-category">Category</Label>
+                    <Input
+                        id="feature-category"
+                        autoComplete="off"
+                        placeholder="Optional grouping"
+                        aria-invalid={!!errors.category}
+                        {...register("category")}
                     />
+                    {errors.category && (
+                        <p className="text-sm text-destructive">{errors.category.message}</p>
+                    )}
+                </div>
 
-                    <DialogFooter>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => onOpenChange(false)}
-                            disabled={pending}
-                        >
-                            Cancel
-                        </Button>
-                        <Button
-                            type="submit"
-                            disabled={pending || (isEdit && !isDirty)}
-                        >
-                            {pending && <Loader2 className="animate-spin" />}
-                            {isEdit ? "Save changes" : "Create feature"}
-                        </Button>
-                    </DialogFooter>
-                </form>
-            </DialogContent>
-        </Dialog>
+                <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="feature-description">Description</Label>
+                    <Textarea
+                        id="feature-description"
+                        rows={3}
+                        aria-invalid={!!errors.description}
+                        {...register("description")}
+                    />
+                    {errors.description && (
+                        <p className="text-sm text-destructive">{errors.description.message}</p>
+                    )}
+                </div>
+
+                <Controller
+                    name="active"
+                    control={control}
+                    render={({ field }) => (
+                        <label className="flex items-center gap-2 text-sm">
+                            <Checkbox
+                                checked={field.value}
+                                onCheckedChange={(checked) => field.onChange(checked === true)}
+                            />
+                            Active — include this feature in the catalog
+                        </label>
+                    )}
+                />
+            </form>
+        </FormDialog>
     )
 }

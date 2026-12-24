@@ -199,7 +199,6 @@ export default function PlansPage() {
                     if (!open) setDeleteTarget(null)
                 }}
                 title="Delete plan"
-                description="This action cannot be undone. Plans with tenant subscriptions cannot be deleted."
                 confirmLabel="Delete plan"
                 variant="destructive"
                 onConfirm={async () => {

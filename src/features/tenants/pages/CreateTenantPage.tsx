@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
@@ -143,9 +142,9 @@ export default function CreateTenantPage() {
             <div className="flex items-center justify-between gap-3">
               <div>
                 <CardTitle>{createdTenant.name}</CardTitle>
-                <CardDescription>
+                <p className="text-sm text-muted-foreground">
                   {createdTenant.slug} · {createdTenant.databaseName}
-                </CardDescription>
+                </p>
               </div>
               <Badge className="border-success/30 bg-success/10 text-success">
                 {createdTenant.status}
@@ -246,13 +245,9 @@ export default function CreateTenantPage() {
             aria-invalid={!!errors.contactEmail}
             {...register("contactEmail")}
           />
-          {errors.contactEmail ? (
+          {errors.contactEmail && (
             <p className="text-sm text-destructive">
               {errors.contactEmail.message}
-            </p>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Also used as the root user&apos;s sign-in email.
             </p>
           )}
         </div>
@@ -282,14 +277,9 @@ export default function CreateTenantPage() {
             aria-invalid={!!errors.databaseName}
             {...register("databaseName")}
           />
-          {errors.databaseName ? (
+          {errors.databaseName && (
             <p className="text-sm text-destructive">
               {errors.databaseName.message}
-            </p>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              PostgreSQL identifier only: letters, numbers, underscores; max
-              63 characters.
             </p>
           )}
         </div>
@@ -315,7 +305,6 @@ export default function CreateTenantPage() {
           if (!open) setConfirmValues(null)
         }}
         title="Create tenant"
-        description="This creates the tenant database, applies migrations, and provisions a root user."
         confirmLabel="Create tenant"
         onConfirm={() =>
           confirmValues ? submitTenant(confirmValues) : undefined

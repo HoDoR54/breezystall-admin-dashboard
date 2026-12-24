@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button"
 import {
     Dialog,
     DialogContent,
-    DialogDescription,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog"
@@ -361,13 +360,6 @@ export default function AuditLogsPage() {
                                     <DialogTitle className="font-mono text-sm break-all">
                                         {selected.requestId}
                                     </DialogTitle>
-                                    <DialogDescription>
-                                        {selected.items.length} audit record
-                                        {selected.items.length === 1
-                                            ? ""
-                                            : "s"}{" "}
-                                        for this request
-                                    </DialogDescription>
                                 </DialogHeader>
 
                                 <div className="flex max-h-[65vh] flex-col gap-3 overflow-y-auto pr-1">

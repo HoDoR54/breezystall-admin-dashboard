@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button"
 import {
     Card,
     CardContent,
-    CardDescription,
     CardHeader,
     CardTitle,
 } from "@/components/ui/card"
@@ -342,10 +341,6 @@ export function PlanForm({ plan }: { plan?: Plan }) {
             <Card>
                 <CardHeader>
                     <CardTitle>Plan details</CardTitle>
-                    <CardDescription>
-                        The slug identifies the plan and is generated from the
-                        name when left empty.
-                    </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-4">
                     <div className="grid gap-4 sm:grid-cols-2">
@@ -443,9 +438,6 @@ export function PlanForm({ plan }: { plan?: Plan }) {
             <Card>
                 <CardHeader className="border-b">
                     <CardTitle>Prices</CardTitle>
-                    <CardDescription>
-                        Amounts are whole units in the plan's currency (MMK).
-                    </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-3 pt-4">
                     {fields.map((field, index) => (
@@ -591,12 +583,6 @@ export function PlanForm({ plan }: { plan?: Plan }) {
             <Card>
                 <CardHeader className="border-b">
                     <CardTitle>Included features</CardTitle>
-                    <CardDescription>
-                        Check a feature to include it. Optionally set a limit —
-                        leave empty for unlimited. A website label adds a
-                        public-facing bullet to the pricing card; leave empty
-                        to hide it.
-                    </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col p-0">
                     {featuresQuery.isPending &&

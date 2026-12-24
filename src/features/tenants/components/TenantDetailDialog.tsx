@@ -4,7 +4,6 @@ import { Badge } from "@/components/ui/badge"
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
@@ -110,15 +109,15 @@ export function TenantDetailDialog({
                 {tenant.name}
                 {statusBadge(tenant.status)}
               </DialogTitle>
-              <DialogDescription>
-                {tenant.slug} ·{" "}
-                <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
-                  {tenant.databaseName}
-                </code>
-              </DialogDescription>
             </DialogHeader>
 
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+              <Field label="Slug">{tenant.slug}</Field>
+              <Field label="Database">
+                <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
+                  {tenant.databaseName}
+                </code>
+              </Field>
               <Field label="Contact email">{tenant.contactEmail}</Field>
               <Field label="Contact phone">
                 {tenant.contactPhone ?? "—"}
