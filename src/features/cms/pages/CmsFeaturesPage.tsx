@@ -1,3 +1,4 @@
+import { FeaturesPreview } from "../components/preview/FeaturesPreview"
 import { OrderedItemsManager } from "../components/OrderedItemsManager"
 import type { ItemFormValues } from "../components/ItemFormDialog"
 import {
@@ -49,6 +50,7 @@ export default function CmsFeaturesPage() {
             onReorder={async (ids) => {
                 await reorderFeatures.mutateAsync(ids)
             }}
+            preview={<FeaturesPreview features={featuresQuery.data} />}
         />
     )
 }

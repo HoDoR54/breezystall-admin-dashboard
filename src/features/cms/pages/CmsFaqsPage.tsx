@@ -1,3 +1,4 @@
+import { FaqsPreview } from "../components/preview/FaqsPreview"
 import { OrderedItemsManager } from "../components/OrderedItemsManager"
 import type { ItemFormValues } from "../components/ItemFormDialog"
 import {
@@ -49,6 +50,7 @@ export default function CmsFaqsPage() {
             onReorder={async (ids) => {
                 await reorderFaqs.mutateAsync(ids)
             }}
+            preview={<FaqsPreview faqs={faqsQuery.data} />}
         />
     )
 }

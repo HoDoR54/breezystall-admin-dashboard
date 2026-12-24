@@ -61,15 +61,24 @@ export function useDragReorder<T extends { id: string }>(
 
     const rowProps = (item: T) => ({
         onDragOver: (event: React.DragEvent<HTMLLIElement>) => {
-            if (!dragId.current || dragId.current === item.id) return
+            if (!dragId.current) return
+            // Always cancel dragover during a drag — otherwise dropping on
+            // the dragged row itself is rejected and `drop` never fires.
             event.preventDefault()
             event.dataTransfer.dropEffect = "move"
-            previewMove(item, edgeAt(event))
+            if (dragId.current !== item.id) {
+                previewMove(item, edgeAt(event))
+            }
         },
         onDrop: (event: React.DragEvent<HTMLLIElement>) => {
             event.preventDefault()
             didDrop.current = true
-            void persist(displayItems.map((entry) => entry.id))
+            const ids = displayItems.map((entry) => entry.id)
+            if (ids.every((id, i) => items[i]?.id === id)) {
+                setPreview(null)
+                return
+            }
+            void persist(ids)
         },
     })
 

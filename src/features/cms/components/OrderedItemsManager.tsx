@@ -1,5 +1,5 @@
 import { Inbox, Pencil, Plus, Trash2 } from "lucide-react"
-import { useMemo, useState } from "react"
+import { useMemo, useState, type ReactNode } from "react"
 
 import { Can } from "@/features/auth/hooks"
 import { ConfirmDialog } from "@/components/ConfirmDialog"
@@ -28,6 +28,7 @@ interface OrderedItemsManagerProps {
     onUpdate: (id: string, values: ItemFormValues) => Promise<void>
     onDelete: (id: string) => Promise<void>
     onReorder: (ids: string[]) => Promise<void>
+    preview?: ReactNode
 }
 
 export function OrderedItemsManager({
@@ -41,6 +42,7 @@ export function OrderedItemsManager({
     onUpdate,
     onDelete,
     onReorder,
+    preview,
 }: OrderedItemsManagerProps) {
     const [formTarget, setFormTarget] = useState<
         { mode: "create" } | { mode: "edit"; item: OrderedEntry } | null
@@ -69,27 +71,15 @@ export function OrderedItemsManager({
         }
     }
 
-    return (
-        <div className="flex flex-col gap-4">
-            <div className="flex items-center justify-between gap-4">
-                <PageBreadcrumb />
-                <Can permission="cms:create">
-                    <Button onClick={() => setFormTarget({ mode: "create" })}>
-                        <Plus />
-                        New item
-                    </Button>
-                </Can>
-            </div>
-
-            {error ? (
-                <ErrorState error={error} fallback="Failed to load items." />
-            ) : isPending ? (
-                <p className="text-sm text-muted-foreground">Loading…</p>
-            ) : displayItems.length === 0 ? (
-                <PageState icon={Inbox} title={emptyMessage} />
-            ) : (
-                <ul className="flex flex-col gap-2">
-                    {displayItems.map((item) => (
+    const listContent = error ? (
+        <ErrorState error={error} fallback="Failed to load items." />
+    ) : isPending ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+    ) : displayItems.length === 0 ? (
+        <PageState icon={Inbox} title={emptyMessage} />
+    ) : (
+        <ul className="flex flex-col gap-2">
+            {displayItems.map((item) => (
                         <li
                             key={item.id}
                             {...rowProps(item)}
@@ -148,7 +138,28 @@ export function OrderedItemsManager({
                             </div>
                         </li>
                     ))}
-                </ul>
+        </ul>
+    )
+
+    return (
+        <div className="flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-4">
+                <PageBreadcrumb />
+                <Can permission="cms:create">
+                    <Button onClick={() => setFormTarget({ mode: "create" })}>
+                        <Plus />
+                        New item
+                    </Button>
+                </Can>
+            </div>
+
+            {preview ? (
+                <div className="grid gap-4 lg:grid-cols-3">
+                    <div className="lg:col-span-1">{listContent}</div>
+                    <div className="lg:col-span-2">{preview}</div>
+                </div>
+            ) : (
+                listContent
             )}
 
             <ItemFormDialog

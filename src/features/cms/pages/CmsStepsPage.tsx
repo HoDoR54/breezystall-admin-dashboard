@@ -1,3 +1,4 @@
+import { StepsPreview } from "../components/preview/StepsPreview"
 import { OrderedItemsManager } from "../components/OrderedItemsManager"
 import type { ItemFormValues } from "../components/ItemFormDialog"
 import {
@@ -49,6 +50,7 @@ export default function CmsStepsPage() {
             onReorder={async (ids) => {
                 await reorderSteps.mutateAsync(ids)
             }}
+            preview={<StepsPreview steps={stepsQuery.data} />}
         />
     )
 }

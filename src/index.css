@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
+@import "@fontsource-variable/bricolage-grotesque";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -40,6 +41,17 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
+  /* Landing preview tokens (values scoped under .landing-preview) */
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-line: var(--line);
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-accent-300: var(--accent-300);
+  --color-accent-400: var(--accent-400);
+  --color-accent-500: var(--accent-500);
+  --font-serif: var(--font-bricolage);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -98,6 +110,8 @@
   --chart-5: #dc2626;
 
   --radius: 0.75rem;
+
+  --font-bricolage: "Bricolage Grotesque Variable", "Inter Variable", sans-serif;
 }
 
 .dark {
@@ -235,4 +249,42 @@
 [data-sonner-toast][data-styled="true"][data-type="warning"] [data-icon],
 [data-sonner-toast][data-styled="true"][data-type="info"] [data-icon] {
   color: var(--toast-accent);
+}
+
+/* Landing page preview (CMS): scoped landing theme so ported landing
+   markup renders with landing colors/fonts inside the admin dashboard. */
+.landing-preview {
+  --background: #1b1613;
+  --foreground: #f3ede4;
+  --panel: #241e19;
+  --panel-2: #2f2820;
+  --muted: #a89a87;
+  --line: #41372c;
+  --brand-400: #93b4ec;
+  --brand-500: #6d9ae3;
+  --brand-600: #5789d9;
+  --accent-300: #e8b877;
+  --accent-400: #d99e52;
+  --accent-500: #c9853a;
+  font-family: var(--font-bricolage);
+}
+
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.landing-preview .hero-float {
+  animation: hero-float 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-preview .hero-float {
+    animation: none;
+  }
 }

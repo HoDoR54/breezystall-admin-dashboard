@@ -1,5 +1,6 @@
 import { ArrowLeft, ListChecks, SearchX } from "lucide-react"
 import { useMemo } from "react"
+import { useQueries } from "@tanstack/react-query"
 import { Link, useParams } from "react-router-dom"
 
 import { Can } from "@/features/auth/hooks"
@@ -11,7 +12,8 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { toastApiError } from "@/lib/toast"
 
-import type { CmsPlanItem } from "../api"
+import { cmsApi, type CmsPlanItem } from "../api"
+import { PricingPreview } from "../components/preview/PricingPreview"
 import { DragHandle } from "../components/drag-reorder"
 import { useDragReorder } from "../components/use-drag-reorder"
 import {
@@ -68,6 +70,22 @@ export default function PlanBulletsDetailPage() {
 
     const planName = plan?.name ?? "Plan"
 
+    // The pricing preview shows every plan, so fetch bullets for all of them.
+    const planIds = useMemo(
+        () => (plansQuery.data?.data ?? []).map((p) => p.id),
+        [plansQuery.data]
+    )
+    const allPlanItems = useQueries({
+        queries: planIds.map((id) => ({
+            queryKey: ["cms", "plan-items", id],
+            queryFn: () => cmsApi.listPlanItems(id),
+        })),
+    })
+    const itemsByPlan: Record<string, CmsPlanItem[]> = {}
+    planIds.forEach((id, i) => {
+        itemsByPlan[id] = allPlanItems[i]?.data ?? []
+    })
+
     return (
         <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-4">
@@ -82,6 +100,8 @@ export default function PlanBulletsDetailPage() {
                 </Button>
             </div>
 
+            <div className="grid gap-4 lg:grid-cols-3">
+                <div className="lg:col-span-1">
             {itemsQuery.isPending || plansQuery.isPending ? (
                 <p className="text-sm text-muted-foreground">Loading…</p>
             ) : itemsQuery.isError ? (
@@ -157,6 +177,15 @@ export default function PlanBulletsDetailPage() {
                     ))}
                 </ul>
             )}
+                </div>
+                <div className="lg:col-span-2">
+                    <PricingPreview
+                        plans={plansQuery.data?.data}
+                        itemsByPlan={itemsByPlan}
+                        highlightPlanId={planId}
+                    />
+                </div>
+            </div>
         </div>
     )
 }

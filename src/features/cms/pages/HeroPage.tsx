@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { ImagePlus, Loader2 } from "lucide-react"
 import { useEffect, useState } from "react"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { z } from "zod"
 
 import { PageBreadcrumb } from "@/components/PageBreadcrumb"
@@ -13,6 +13,7 @@ import { ApiError } from "@/lib/types"
 import { toastApiError, toastSuccess } from "@/lib/toast"
 
 import { useCmsHome, useUpdateCmsHome } from "../hooks"
+import { HeroPreview } from "../components/preview/HeroPreview"
 
 const heroSchema = z.object({
     headline: z
@@ -125,6 +126,7 @@ export default function HeroPage() {
         register,
         handleSubmit,
         reset,
+        control,
         formState: { errors, isDirty, isSubmitting },
     } = useForm<HeroFormValues>({
         resolver: zodResolver(heroSchema),
@@ -164,6 +166,10 @@ export default function HeroPage() {
     const hasChanges =
         isDirty || desktopFile !== null || mobileFile !== null
 
+    const headline = useWatch({ control, name: "headline" })
+    const headlineAccent = useWatch({ control, name: "headlineAccent" })
+    const subheadline = useWatch({ control, name: "subheadline" })
+
     const onSubmit = async (values: HeroFormValues) => {
         if (!hasChanges) return
         try {
@@ -199,9 +205,10 @@ export default function HeroPage() {
         <div className="flex flex-col gap-4">
             <PageBreadcrumb />
 
+            <div className="grid gap-4 lg:grid-cols-3">
             <form
                 onSubmit={handleSubmit(onSubmit)}
-                className="flex flex-col gap-4"
+                className="flex flex-col gap-4 lg:col-span-1"
                 noValidate
             >
                 <div className="flex flex-col gap-1.5">
@@ -287,6 +294,18 @@ export default function HeroPage() {
                     </Button>
                 </div>
             </form>
+
+            <HeroPreview
+                className="lg:col-span-2"
+                headline={headline}
+                headlineAccent={headlineAccent || null}
+                subheadline={subheadline || null}
+                desktopImageUrl={
+                    desktopPreview ?? home?.desktopImageUrl ?? null
+                }
+                mobileImageUrl={mobilePreview ?? home?.mobileImageUrl ?? null}
+            />
+            </div>
         </div>
     )
 }
