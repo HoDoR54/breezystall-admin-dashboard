@@ -65,7 +65,7 @@ function ImageCropperViewport({
   return (
     <ImageCropperViewportPrimitive
       className={cn(
-        "bg-muted relative w-full touch-none overflow-hidden rounded-lg border p-2 select-none",
+        "bg-muted relative mx-auto w-[min(100%,calc(60vh*var(--image-cropper-aspect-ratio,4/3)))] touch-none overflow-hidden rounded-lg border p-2 select-none",
         "data-[mode=box]:aspect-[var(--image-cropper-aspect-ratio,4/3)] data-[mode=frame]:aspect-square",
         "data-disabled:cursor-default! data-[mode=frame]:cursor-grab data-[mode=frame]:data-dragging:cursor-grabbing",
         "data-loading:animate-pulse",
