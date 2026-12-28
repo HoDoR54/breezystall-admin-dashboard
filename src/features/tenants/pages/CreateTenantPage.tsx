@@ -199,6 +199,14 @@ export default function CreateTenantPage() {
                 This password is shown once and cannot be retrieved later.
                 Share it securely with the tenant administrator.
               </p>
+
+              <p className="text-sm text-muted-foreground">
+                A copy of these credentials is also emailed to{" "}
+                <span className="font-medium text-foreground">
+                  {createdTenant.contactEmail}
+                </span>
+                .
+              </p>
             </div>
 
             <div className="flex justify-end">
@@ -324,6 +332,12 @@ export default function CreateTenantPage() {
               <span className="text-muted-foreground">Database</span>
               <span className="font-mono font-medium">
                 {confirmValues.databaseName}
+              </span>
+            </div>
+            <div className="flex flex-col gap-1">
+              <span className="text-muted-foreground">Root credentials</span>
+              <span className="font-medium">
+                Generated and emailed to {confirmValues.contactEmail}
               </span>
             </div>
           </div>
