@@ -24,6 +24,8 @@ export interface NavItem {
     icon: LucideIcon
     /** Path prefixes that must NOT mark this item active (sibling pages sharing the href prefix). */
     excludePaths?: string[]
+    /** Key into the sidebar badge counts; renders a count pill when > 0. */
+    badgeKey?: string
 }
 
 export interface NavSection {
@@ -50,6 +52,7 @@ export const navigation: NavSection[] = [
                 title: "Demo Requests",
                 href: "/demo-requests",
                 icon: ClipboardList,
+                badgeKey: "demo_requests_pending",
             },
         ],
     },

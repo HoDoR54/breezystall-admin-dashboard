@@ -11,6 +11,14 @@ export function useDemoRequests(params: PageParams) {
   })
 }
 
+export function usePendingDemoRequestCount() {
+  return useQuery({
+    queryKey: ["demo-requests", "pending-count"],
+    queryFn: () => demoRequestsApi.getPendingCount(),
+    refetchInterval: 60_000,
+  })
+}
+
 export function useApproveDemoRequest() {
   const queryClient = useQueryClient()
 

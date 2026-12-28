@@ -11,11 +11,17 @@ import {
 } from "@/components/ui/sidebar"
 
 import { prefetchForPath } from "@/app/routePrefetch"
+import { usePendingDemoRequestCount } from "@/features/demo-requests/hooks"
 
 import { navigation } from "./navigation"
 
 export function NavMain() {
     const { pathname } = useLocation()
+    const pendingDemoRequests = usePendingDemoRequestCount().data ?? 0
+
+    const badgeCounts: Record<string, number> = {
+        demo_requests_pending: pendingDemoRequests,
+    }
 
     return (
         <>
@@ -60,6 +66,18 @@ export function NavMain() {
                                         >
                                             <Icon className="h-4 w-4 shrink-0" />
                                             <span>{item.title}</span>
+                                            {item.badgeKey &&
+                                                (badgeCounts[item.badgeKey] ??
+                                                    0) > 0 && (
+                                                    <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">
+                                                        {badgeCounts[item.badgeKey]! >
+                                                        99
+                                                            ? "99+"
+                                                            : badgeCounts[
+                                                                  item.badgeKey
+                                                              ]}
+                                                    </span>
+                                                )}
                                         </SidebarMenuButton>
                                     </SidebarMenuItem>
                                 )

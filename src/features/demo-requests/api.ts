@@ -29,6 +29,11 @@ export const demoRequestsApi = {
       .get<PageResponse<DemoRequest>>("/platform/demo-requests", { params })
       .then((res) => res.data),
 
+  getPendingCount: () =>
+    api
+      .get<ApiResponse<number>>("/platform/demo-requests/pending-count")
+      .then((res) => res.data.data),
+
   approve: (id: string) =>
     api
       .post<ApiResponse<DemoRequestApproval>>(
