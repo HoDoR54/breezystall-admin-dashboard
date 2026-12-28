@@ -2,6 +2,7 @@ import { useAuthStore } from "@/features/auth/store"
 import { auditApi } from "@/features/audit/api"
 import { cmsApi } from "@/features/cms/api"
 import { dashboardApi } from "@/features/dashboard/api"
+import { demoRequestsApi } from "@/features/demo-requests/api"
 import { featuresApi, plansApi, subscriptionsApi } from "@/features/billing/api"
 import { mailSettingsApi } from "@/features/settings/api"
 import { permissionsApi, rolesApi } from "@/features/rbac/api"
@@ -54,6 +55,11 @@ const migrationCatalog = entry(
     ["tenants", "migration-catalog"],
     () => tenantsApi.getMigrationCatalog(),
     "tenant_migration:read"
+)
+const demoRequestsList = entry(
+    ["demo-requests", LIST_PARAMS],
+    () => demoRequestsApi.getAll(LIST_PARAMS),
+    "demo_request:read"
 )
 const auditLogs = entry(
     ["audit-logs", LIST_PARAMS, {}],
@@ -120,6 +126,7 @@ const ROUTE_PREFETCH: Record<string, PrefetchEntry[]> = {
     "/users/:id/edit": [rolesAll],
     "/tenants": [tenantsList],
     "/tenants/migrations": [migrationCatalog],
+    "/demo-requests": [demoRequestsList],
     "/roles": [rolesList],
     "/roles/new": [rolesAll, permissionsAll],
     "/roles/:id/edit": [rolesAll, permissionsAll],

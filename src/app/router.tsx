@@ -9,6 +9,7 @@ import HeroPage from "@/features/cms/pages/HeroPage";
 import PlanBulletsDetailPage from "@/features/cms/pages/PlanBulletsDetailPage";
 import PlanBulletsPage from "@/features/cms/pages/PlanBulletsPage";
 import DashboardLayout from "@/layouts/DashboardLayout";
+import DemoRequestsPage from "@/features/demo-requests/pages/DemoRequestsPage";
 import CreatePlanPage from "@/features/billing/pages/CreatePlanPage";
 import FeaturesPage from "@/features/billing/pages/FeaturesPage";
 import LoginPage from "@/features/auth/LoginPage";
@@ -110,6 +111,10 @@ export const router = createBrowserRouter([
           {
             path: "tenants/:id/edit",
             element: <UpdateTenantPage />,
+          },
+          {
+            path: "demo-requests",
+            element: <DemoRequestsPage />,
           },
           {
             path: "roles",

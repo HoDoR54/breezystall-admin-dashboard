@@ -1,6 +1,7 @@
 import {
     Building2,
     CircleHelp,
+    ClipboardList,
     CreditCard,
     History,
     Image,
@@ -45,6 +46,11 @@ export const navigation: NavSection[] = [
                 excludePaths: ["/tenants/migrations"],
             },
             { title: "Migrations", href: "/tenants/migrations", icon: History },
+            {
+                title: "Demo Requests",
+                href: "/demo-requests",
+                icon: ClipboardList,
+            },
         ],
     },
     {
