@@ -39,10 +39,10 @@ export const navigation: NavSection[] = [
         items: [{ title: "Dashboard", href: "/", icon: LayoutDashboard }],
     },
     {
-        title: "Tenants",
+        title: "Shops",
         items: [
             {
-                title: "Tenants",
+                title: "Shops",
                 href: "/tenants",
                 icon: Building2,
                 excludePaths: ["/tenants/migrations"],
@@ -98,7 +98,7 @@ export const navigation: NavSection[] = [
     {
         title: "Monitoring",
         items: [
-            { title: "Audit Logs", href: "/audit-logs", icon: ScrollText },
+            { title: "Activity log", href: "/audit-logs", icon: ScrollText },
         ],
     },
     {

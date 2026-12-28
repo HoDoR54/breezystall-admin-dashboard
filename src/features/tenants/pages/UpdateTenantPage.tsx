@@ -20,8 +20,8 @@ const updateTenantSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, "Tenant name is required")
-    .max(100, "Tenant name must not exceed 100 characters"),
+    .min(1, "Shop name is required")
+    .max(100, "Shop name must not exceed 100 characters"),
   contactEmail: z.email("Enter a valid email address"),
   contactPhone: z
     .string()
@@ -77,7 +77,7 @@ export default function UpdateTenantPage() {
           contactPhone: values.contactPhone.trim() || null,
         },
       })
-      toastSuccess("Tenant updated")
+      toastSuccess("Shop updated")
       navigate("/tenants")
     } catch (error) {
       if (error instanceof ApiError) {
@@ -96,7 +96,7 @@ export default function UpdateTenantPage() {
           if (mapped) return
         }
       }
-      toastApiError(error, "Failed to update tenant.")
+      toastApiError(error, "Failed to update shop.")
     }
   }
 
@@ -104,7 +104,7 @@ export default function UpdateTenantPage() {
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Loader2 className="animate-spin" />
-        Loading tenant…
+        Loading shop…
       </div>
     )
   }
@@ -112,10 +112,10 @@ export default function UpdateTenantPage() {
   if (tenantQuery.isError || !tenant) {
     return (
       <div className="flex flex-col gap-4">
-        <PageBreadcrumb currentLabel="Edit tenant" />
+        <PageBreadcrumb currentLabel="Edit shop" />
         <ErrorState
           error={tenantQuery.error}
-          fallback="Failed to load tenant."
+          fallback="Failed to load shop."
         />
       </div>
     )
@@ -123,12 +123,12 @@ export default function UpdateTenantPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PageBreadcrumb currentLabel="Edit tenant" />
+      <PageBreadcrumb currentLabel="Edit shop" />
 
       <div className="flex flex-col gap-5">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border p-3 text-sm">
           <span className="text-muted-foreground">
-            Slug: <code className="text-foreground">{tenant.slug}</code>
+            Shop link: <code className="text-foreground">{tenant.slug}</code>
           </span>
           <span className="text-muted-foreground">
             Database:{" "}
@@ -151,7 +151,7 @@ export default function UpdateTenantPage() {
           noValidate
         >
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="name">Tenant name</Label>
+            <Label htmlFor="name">Shop name</Label>
             <Input
               id="name"
               aria-invalid={!!errors.name}

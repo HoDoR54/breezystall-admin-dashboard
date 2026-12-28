@@ -96,7 +96,7 @@ export function createTenantColumns({
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label="Edit tenant"
+                    aria-label="Edit shop"
                     onClick={() => onUpdate(row.original)}
                   />
                 }
@@ -111,12 +111,12 @@ export function createTenantColumns({
               <DropdownMenu>
                 <DropdownMenuTrigger
                   render={
-                    <Button variant="ghost" size="icon" aria-label="Tenant actions" />
+                    <Button variant="ghost" size="icon" aria-label="Shop actions" />
                   }
                 >
                   <MoreVertical className="size-4" />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                <DropdownMenuContent align="end" className="w-52">
                   <Can permission="tenant:suspend">
                     {row.original.status === "SUSPENDED" ? (
                       <DropdownMenuItem

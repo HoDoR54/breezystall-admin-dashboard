@@ -63,7 +63,7 @@ export function subscriptionStatusBadge(status: SubscriptionStatus) {
         case "TRIALING":
             return (
                 <Badge className="border-info/30 bg-info/10 text-info">
-                    Trialing
+                    On trial
                 </Badge>
             )
         case "PENDING":
@@ -386,7 +386,7 @@ export function createSubscriptionColumns({
 }: SubscriptionColumnActions) {
     return subscriptionColumnHelper.columns([
         subscriptionColumnHelper.accessor("tenantName", {
-            header: "Tenant",
+            header: "Shop",
             cell: ({ row }) => (
                 <div className="flex flex-col">
                     <span className="font-medium">

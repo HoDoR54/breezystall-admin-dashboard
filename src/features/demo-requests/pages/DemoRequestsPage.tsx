@@ -39,9 +39,9 @@ const ACTION_COPY = {
   approve: {
     title: "Approve demo request",
     description:
-      "This creates a tenant workspace and owner account, then emails the sign-in credentials to the requester.",
-    confirmLabel: "Approve & provision",
-    success: "Demo request approved — workspace provisioned",
+      "This creates a shop and owner account, then emails the sign-in credentials to the requester.",
+    confirmLabel: "Approve & create",
+    success: "Demo request approved — shop created",
     fallback: "Failed to approve demo request.",
   },
   reject: {
@@ -247,7 +247,7 @@ export default function DemoRequestsPage() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              Workspace provisioned
+              Shop created
               <Badge className="border-success/30 bg-success/10 text-success">
                 Approved
               </Badge>
@@ -261,7 +261,7 @@ export default function DemoRequestsPage() {
           {approval && (
             <div className="flex flex-col gap-3 rounded-lg border p-4">
               <div>
-                <p className="text-sm text-muted-foreground">Workspace slug</p>
+                <p className="text-sm text-muted-foreground">Shop link</p>
                 <div className="mt-1 flex items-center justify-between gap-3">
                   <code className="rounded bg-muted px-2 py-1 text-sm">
                     {approval.tenantSlug}

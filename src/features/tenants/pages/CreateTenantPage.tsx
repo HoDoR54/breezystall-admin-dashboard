@@ -29,8 +29,8 @@ const createTenantSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, "Tenant name is required")
-    .max(100, "Tenant name must not exceed 100 characters"),
+    .min(1, "Shop name is required")
+    .max(100, "Shop name must not exceed 100 characters"),
   contactEmail: z.email("Enter a valid email address"),
   contactPhone: z
     .string()
@@ -96,7 +96,7 @@ export default function CreateTenantPage() {
         databaseName: values.databaseName,
       })
       setCreatedTenant(tenant)
-      toastSuccess("Tenant created")
+      toastSuccess("Shop created")
     } catch (error) {
       if (error instanceof ApiError) {
         if (error.errorCode === "TENANT_SLUG_ALREADY_EXISTS") {
@@ -124,7 +124,7 @@ export default function CreateTenantPage() {
           if (mapped) return
         }
       }
-      toastApiError(error, "Failed to create tenant.")
+      toastApiError(error, "Failed to create shop.")
     }
   }
 
@@ -135,7 +135,7 @@ export default function CreateTenantPage() {
   if (createdTenant) {
     return (
       <div className="flex flex-col gap-4">
-        <PageBreadcrumb currentLabel="Tenant created" />
+        <PageBreadcrumb currentLabel="Shop created" />
 
         <Card className="max-w-xl">
           <CardHeader>
@@ -197,7 +197,7 @@ export default function CreateTenantPage() {
 
               <p className="text-sm text-muted-foreground">
                 This password is shown once and cannot be retrieved later.
-                Share it securely with the tenant administrator.
+                Share it securely with the shop owner.
               </p>
 
               <p className="text-sm text-muted-foreground">
@@ -211,7 +211,7 @@ export default function CreateTenantPage() {
 
             <div className="flex justify-end">
               <Button render={<Link to="/tenants" />}>
-                Back to tenants
+                Back to shops
               </Button>
             </div>
           </CardContent>
@@ -230,7 +230,7 @@ export default function CreateTenantPage() {
         noValidate
       >
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="name">Tenant name</Label>
+          <Label htmlFor="name">Shop name</Label>
           <Input
             id="name"
             placeholder="Acme School"
@@ -302,7 +302,7 @@ export default function CreateTenantPage() {
           </Button>
           <Button type="submit" disabled={createTenant.isPending}>
             {createTenant.isPending && <Loader2 className="animate-spin" />}
-            Create tenant
+            Create shop
           </Button>
         </div>
       </form>
@@ -312,8 +312,8 @@ export default function CreateTenantPage() {
         onOpenChange={(open) => {
           if (!open) setConfirmValues(null)
         }}
-        title="Create tenant"
-        confirmLabel="Create tenant"
+        title="Create shop"
+        confirmLabel="Create shop"
         onConfirm={() =>
           confirmValues ? submitTenant(confirmValues) : undefined
         }
@@ -321,11 +321,11 @@ export default function CreateTenantPage() {
         {confirmValues && (
           <div className="flex flex-col gap-3 text-sm">
             <div className="flex flex-col gap-1">
-              <span className="text-muted-foreground">Tenant</span>
+              <span className="text-muted-foreground">Shop</span>
               <span className="font-medium">{confirmValues.name}</span>
             </div>
             <div className="flex flex-col gap-1">
-              <span className="text-muted-foreground">Root email</span>
+              <span className="text-muted-foreground">Owner email</span>
               <span className="font-medium">{confirmValues.contactEmail}</span>
             </div>
             <div className="flex flex-col gap-1">
@@ -335,7 +335,7 @@ export default function CreateTenantPage() {
               </span>
             </div>
             <div className="flex flex-col gap-1">
-              <span className="text-muted-foreground">Root credentials</span>
+              <span className="text-muted-foreground">Owner login</span>
               <span className="font-medium">
                 Generated and emailed to {confirmValues.contactEmail}
               </span>

@@ -122,13 +122,13 @@ export function createDemoRequestColumns({
                   >
                     <MoreVertical className="size-4" />
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
+                  <DropdownMenuContent align="end" className="w-52">
                     <Can permission="demo_request:approve">
                       <DropdownMenuItem
                         onClick={() => onAction(row.original, "approve")}
                       >
                         <Check />
-                        Approve &amp; provision
+                        Approve &amp; create
                       </DropdownMenuItem>
                     </Can>
                     <Can permission="demo_request:reject">

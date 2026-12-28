@@ -32,22 +32,22 @@ type StatusFilter = "all" | Tenant["status"]
 
 const ACTION_COPY = {
   suspend: {
-    title: "Suspend tenant",
-    confirmLabel: "Suspend tenant",
-    success: "Tenant suspended",
-    fallback: "Failed to suspend tenant.",
+    title: "Suspend shop",
+    confirmLabel: "Suspend shop",
+    success: "Shop suspended",
+    fallback: "Failed to suspend shop.",
   },
   unsuspend: {
-    title: "Reactivate tenant",
-    confirmLabel: "Reactivate tenant",
-    success: "Tenant reactivated",
-    fallback: "Failed to reactivate tenant.",
+    title: "Reactivate shop",
+    confirmLabel: "Reactivate shop",
+    success: "Shop reactivated",
+    fallback: "Failed to reactivate shop.",
   },
   migrate: {
-    title: "Migrate tenant database",
+    title: "Migrate shop database",
     confirmLabel: "Run migrations",
-    success: "Tenant migrations completed",
-    fallback: "Failed to migrate tenant database.",
+    success: "Shop migrations completed",
+    fallback: "Failed to migrate shop database.",
   },
 } as const
 
@@ -133,7 +133,7 @@ export default function TenantsPage() {
         <Can permission="tenant:create">
           <Button render={<Link to="/tenants/new" />}>
             <Plus />
-            New tenant
+            New shop
           </Button>
         </Can>
       </div>
@@ -147,7 +147,7 @@ export default function TenantsPage() {
               setSearch(event.target.value)
               setPage(0)
             }}
-            placeholder="Search name, slug, email, or database…"
+            placeholder="Search name, link, email, or database…"
             className="pl-8"
           />
         </div>
@@ -184,7 +184,7 @@ export default function TenantsPage() {
       {tenantsQuery.isError ? (
         <ErrorState
           error={tenantsQuery.error}
-          fallback="Failed to load tenants."
+          fallback="Failed to load shops."
         />
       ) : (
         <DataTable
@@ -195,8 +195,8 @@ export default function TenantsPage() {
           onRowClick={setSelectedTenant}
           emptyMessage={
             hasFilters
-              ? "No tenants match the current filters."
-              : "No tenants found."
+              ? "No shops match the current filters."
+              : "No shops found."
           }
           pagination={
             pageMeta
@@ -223,7 +223,7 @@ export default function TenantsPage() {
         onOpenChange={(open) => {
           if (!open) setActionTarget(null)
         }}
-        title={actionCopy?.title ?? "Tenant action"}
+        title={actionCopy?.title ?? "Shop action"}
         confirmLabel={actionCopy?.confirmLabel ?? "Confirm"}
         variant={actionTarget?.action === "suspend" ? "destructive" : "default"}
         loading={isActionPending}
@@ -232,11 +232,11 @@ export default function TenantsPage() {
         {actionTarget && (
           <div className="flex flex-col gap-3 text-sm">
             <div className="flex flex-col gap-1">
-              <span className="text-muted-foreground">Tenant</span>
+              <span className="text-muted-foreground">Shop</span>
               <span className="font-medium">{actionTarget.tenant.name}</span>
             </div>
             <div className="flex flex-col gap-1">
-              <span className="text-muted-foreground">Slug</span>
+              <span className="text-muted-foreground">Shop link</span>
               <span className="font-medium">{actionTarget.tenant.slug}</span>
             </div>
             <div className="flex flex-col gap-1">

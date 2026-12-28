@@ -27,7 +27,7 @@ import { useCreateSubscription, usePlans, useUpdateSubscriptionStatus } from "..
 import { subscriptionStatusBadge } from "../columns"
 
 const assignSchema = z.object({
-    tenantId: z.string().min(1, "Select a tenant"),
+    tenantId: z.string().min(1, "Select a shop"),
     planId: z.string().min(1, "Select a plan"),
     interval: z.enum(["MONTHLY", "YEARLY"]),
     trialDays: z.string().trim().regex(/^\d*$/, "Trial days must be a whole number"),
@@ -127,7 +127,7 @@ export function AssignSubscriptionDialog({
                 noValidate
             >
                 <div className="flex flex-col gap-1.5">
-                    <Label>Tenant</Label>
+                    <Label>Shop</Label>
                     <Controller
                         name="tenantId"
                         control={control}
@@ -141,7 +141,7 @@ export function AssignSubscriptionDialog({
                                     <SelectValue>
                                         {(value: string) =>
                                             tenants.find((tenant) => tenant.id === value)?.name ??
-                                            "Select tenant"
+                                            "Select shop"
                                         }
                                     </SelectValue>
                                 </SelectTrigger>
@@ -258,7 +258,7 @@ export function AssignSubscriptionDialog({
                             ? tenantsQuery.error.message
                             : plansQuery.error instanceof ApiError
                               ? plansQuery.error.message
-                              : "Failed to load tenants or plans."}
+                              : "Failed to load shops or plans."}
                     </p>
                 )}
             </form>
@@ -274,6 +274,15 @@ const STATUS_OPTIONS: SubscriptionStatus[] = [
     "CANCELED",
     "EXPIRED"
 ]
+
+const STATUS_LABELS: Record<SubscriptionStatus, string> = {
+    PENDING: "Pending",
+    TRIALING: "On trial",
+    ACTIVE: "Active",
+    PAST_DUE: "Past due",
+    CANCELED: "Canceled",
+    EXPIRED: "Expired",
+}
 
 export function SubscriptionStatusDialog({
     subscription,
@@ -337,19 +346,13 @@ export function SubscriptionStatusDialog({
                 >
                     <SelectTrigger className="w-full">
                         <SelectValue>
-                            {(value: SubscriptionStatus) =>
-                                value === "PAST_DUE"
-                                    ? "Past due"
-                                    : value.charAt(0) + value.slice(1).toLowerCase()
-                            }
+                            {(value: SubscriptionStatus) => STATUS_LABELS[value]}
                         </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                         {STATUS_OPTIONS.map((option) => (
                             <SelectItem key={option} value={option}>
-                                {option === "PAST_DUE"
-                                    ? "Past due"
-                                    : option.charAt(0) + option.slice(1).toLowerCase()}
+                                {STATUS_LABELS[option]}
                             </SelectItem>
                         ))}
                     </SelectContent>

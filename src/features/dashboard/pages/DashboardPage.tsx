@@ -1,12 +1,23 @@
 import {
+    ArrowUpRight,
     CheckCircle2,
     Clock,
     CreditCard,
     Database,
     type LucideIcon,
 } from "lucide-react"
-import { useState, type ReactNode } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Link } from "react-router-dom"
+import {
+    Bar,
+    BarChart,
+    CartesianGrid,
+    Cell,
+    Pie,
+    PieChart,
+    XAxis,
+    YAxis,
+} from "recharts"
 
 import { ErrorState } from "@/components/ErrorState"
 import { PageBreadcrumb } from "@/components/PageBreadcrumb"
@@ -14,9 +25,18 @@ import { Badge } from "@/components/ui/badge"
 import {
     Card,
     CardContent,
+    CardDescription,
     CardHeader,
     CardTitle,
 } from "@/components/ui/card"
+import {
+    ChartContainer,
+    ChartLegend,
+    ChartLegendContent,
+    ChartTooltip,
+    ChartTooltipContent,
+    type ChartConfig,
+} from "@/components/ui/chart"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 
@@ -36,29 +56,94 @@ const focusRing =
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`
 
+const monthDate = (month: string) => new Date(`${month}-01T00:00:00Z`)
+
 /* ---------- headline figures ---------- */
 
-function Metric({
+function useCountUp(to: number, duration = 900) {
+    const [value, setValue] = useState(0)
+    const fromRef = useRef(0)
+
+    useEffect(() => {
+        const from = fromRef.current
+        if (from === to) return
+        const start = performance.now()
+        let raf = 0
+        const tick = (now: number) => {
+            const t = Math.min((now - start) / duration, 1)
+            const eased = 1 - Math.pow(1 - t, 3)
+            const v = Math.round(from + (to - from) * eased)
+            fromRef.current = v
+            setValue(v)
+            if (t < 1) raf = requestAnimationFrame(tick)
+        }
+        raf = requestAnimationFrame(tick)
+        return () => cancelAnimationFrame(raf)
+    }, [to, duration])
+
+    return value
+}
+
+function StatCard({
     label,
     value,
     note,
     noteClass,
     href,
+    hero = false,
 }: {
     label: string
     value: number
     note: string
     noteClass?: string
     href: string
+    hero?: boolean
 }) {
+    const shown = useCountUp(value)
+
     return (
         <Link
             to={href}
-            className={cn("flex flex-col gap-1 bg-card p-4 transition-colors hover:bg-muted", focusRing)}
+            className={cn(
+                "group relative flex min-h-36 flex-col rounded-xl p-5 transition-transform duration-300 hover:-translate-y-0.5",
+                hero
+                    ? "bg-primary text-primary-foreground shadow-lg"
+                    : "bg-card ring-1 ring-foreground/10 hover:ring-foreground/20",
+                focusRing
+            )}
         >
-            <span className="text-sm text-muted-foreground">{label}</span>
-            <span className="text-3xl font-semibold tabular-nums">{value}</span>
-            <span className={cn("text-xs text-muted-foreground", noteClass)}>{note}</span>
+            <div className="flex items-start justify-between gap-2">
+                <span
+                    className={cn(
+                        "text-sm font-medium",
+                        hero ? "text-primary-foreground/80" : "text-muted-foreground"
+                    )}
+                >
+                    {label}
+                </span>
+                <span
+                    className={cn(
+                        "grid size-8 place-items-center rounded-full transition-transform duration-300 group-hover:rotate-45",
+                        hero
+                            ? "bg-primary-foreground/15 text-primary-foreground"
+                            : "bg-muted text-foreground"
+                    )}
+                >
+                    <ArrowUpRight className="size-4" />
+                </span>
+            </div>
+            <span className="mt-auto text-4xl font-semibold tracking-tight tabular-nums xl:text-5xl">
+                {shown}
+            </span>
+            <span
+                className={cn(
+                    "mt-1.5 text-xs",
+                    hero ? "text-primary-foreground/70" : "text-muted-foreground",
+                    noteClass
+                )}
+            >
+                {note}
+            </span>
         </Link>
     )
 }
@@ -69,44 +154,43 @@ function compareToPrevious(current: number, previous: number) {
     return `${Math.abs(delta)} ${delta > 0 ? "more" : "fewer"} than the previous 30 days`
 }
 
-function MetricStrip({ summary }: { summary: DashboardSummary }) {
+function StatCards({ summary }: { summary: DashboardSummary }) {
     const { kpis, upcomingEndings } = summary
     const trialsThisWeek = upcomingEndings[0]?.trials ?? 0
 
     return (
-        <Card className="gap-0 overflow-hidden py-0">
-            <div className="grid grid-cols-2 gap-px bg-border xl:grid-cols-4">
-                <Metric
-                    label="Active subscriptions"
-                    value={kpis.activeSubscriptions}
-                    note={plural(kpis.activeTenants, "active tenant")}
-                    href="/subscriptions"
-                />
-                <Metric
-                    label="Past due"
-                    value={kpis.pastDueSubscriptions}
-                    note={kpis.pastDueSubscriptions > 0 ? "Needs follow-up" : "None overdue"}
-                    noteClass={kpis.pastDueSubscriptions > 0 ? "font-medium text-destructive" : undefined}
-                    href="/subscriptions"
-                />
-                <Metric
-                    label="Trialing"
-                    value={kpis.trialingSubscriptions}
-                    note={
-                        trialsThisWeek > 0
-                            ? `${trialsThisWeek} ending within 7 days`
-                            : "None ending within 7 days"
-                    }
-                    href="/subscriptions"
-                />
-                <Metric
-                    label="New tenants, last 30 days"
-                    value={kpis.newTenantsLast30Days}
-                    note={compareToPrevious(kpis.newTenantsLast30Days, kpis.newTenantsPrevious30Days)}
-                    href="/tenants"
-                />
-            </div>
-        </Card>
+        <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+            <StatCard
+                hero
+                label="Active subscriptions"
+                value={kpis.activeSubscriptions}
+                note={plural(kpis.activeTenants, "active shop")}
+                href="/subscriptions"
+            />
+            <StatCard
+                label="Past due"
+                value={kpis.pastDueSubscriptions}
+                note={kpis.pastDueSubscriptions > 0 ? "Needs follow-up" : "None overdue"}
+                noteClass={kpis.pastDueSubscriptions > 0 ? "font-medium text-destructive" : undefined}
+                href="/subscriptions"
+            />
+            <StatCard
+                label="On trial"
+                value={kpis.trialingSubscriptions}
+                note={
+                    trialsThisWeek > 0
+                        ? `${trialsThisWeek} ending within 7 days`
+                        : "None ending within 7 days"
+                }
+                href="/subscriptions"
+            />
+            <StatCard
+                label="New shops, last 30 days"
+                value={kpis.newTenantsLast30Days}
+                note={compareToPrevious(kpis.newTenantsLast30Days, kpis.newTenantsPrevious30Days)}
+                href="/tenants"
+            />
+        </div>
     )
 }
 
@@ -114,166 +198,219 @@ function MetricStrip({ summary }: { summary: DashboardSummary }) {
 
 function ChartCard({
     title,
+    description,
     className,
     children,
 }: {
     title: string
+    description?: string
     className?: string
-    children: ReactNode
+    children: React.ReactNode
 }) {
     return (
-        <Card className={className}>
+        <Card className={cn("rounded-xl [--card-spacing:--spacing(5)]", className)}>
             <CardHeader>
                 <CardTitle>{title}</CardTitle>
+                {description && <CardDescription>{description}</CardDescription>}
             </CardHeader>
             <CardContent className="flex flex-1 flex-col">{children}</CardContent>
         </Card>
     )
 }
 
-function axisMax(value: number) {
-    const steps = [4, 10, 20, 40, 60, 100, 200, 400, 600, 1000]
-    return steps.find((step) => step >= value) ?? Math.ceil(value / 1000) * 1000
-}
+const growthConfig = {
+    count: {
+        label: "New shops",
+        color: "var(--color-chart-1)",
+    },
+} satisfies ChartConfig
 
 function TenantGrowthChart({ data }: { data: DashboardSummary["tenantGrowth"] }) {
-    const peak = Math.max(...data.map((d) => d.count))
-    const max = axisMax(peak)
-    const last = data.length - 1
+    const hasData = data.some((d) => d.count > 0)
 
     return (
-        <div className="flex flex-1 flex-col">
-            <div className="relative mt-4 ml-8 min-h-48 flex-1" aria-hidden="true">
-                {[max, max / 2, 0].map((tick) => (
-                    <div
-                        key={tick}
-                        className="absolute inset-x-0 border-t border-border/70"
-                        style={{ bottom: `${(tick / max) * 100}%` }}
-                    >
-                        <span className="absolute -top-2 -left-8 w-6 text-right text-xs tabular-nums text-muted-foreground">
-                            {tick}
-                        </span>
-                    </div>
-                ))}
-                <div className="absolute inset-0 flex">
-                    {data.map((d, i) => (
-                        <div
-                            key={d.month}
-                            tabIndex={-1}
-                            className="group relative flex flex-1 items-end justify-center"
-                        >
-                            <div
-                                className={cn(
-                                    "relative w-3/5 max-w-10 rounded-t bg-primary transition-opacity group-hover:opacity-80",
-                                    i === last && "bg-primary/50"
-                                )}
-                                style={{ height: `${(d.count / max) * 100}%` }}
-                            >
-                                {(i === last || d.count === peak) && (
-                                    <span className="absolute inset-x-0 -top-5 text-center text-xs font-medium tabular-nums">
-                                        {d.count}
-                                    </span>
-                                )}
-                                <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-6 -translate-x-1/2 rounded-md border bg-popover px-2 py-1 text-xs whitespace-nowrap opacity-0 shadow-sm group-hover:opacity-100">
-                                    {monthLong.format(new Date(`${d.month}-01T00:00:00Z`))}: {d.count}
-                                </span>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </div>
-            <div className="mt-2 ml-8 flex" aria-hidden="true">
-                {data.map((d, i) => (
-                    <span key={d.month} className="flex-1 text-center text-xs text-muted-foreground">
-                        {monthShort.format(new Date(`${d.month}-01T00:00:00Z`))}
-                        {i === last && " so far"}
-                    </span>
-                ))}
-            </div>
-            <table className="sr-only">
-                <caption>New tenants by month</caption>
-                <tbody>
-                    {data.map((d) => (
-                        <tr key={d.month}>
-                            <th scope="row">{monthLong.format(new Date(`${d.month}-01T00:00:00Z`))}</th>
-                            <td>{d.count}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
+        <ChartCard
+            title="New shops"
+            description="Shops created per month"
+            className="lg:col-span-2"
+        >
+            {hasData ? (
+                <ChartContainer config={growthConfig} className="h-64 w-full">
+                    <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
+                        <CartesianGrid vertical={false} />
+                        <XAxis
+                            dataKey="month"
+                            tickLine={false}
+                            axisLine={false}
+                            tickMargin={8}
+                            tickFormatter={(month: string) => monthShort.format(monthDate(month))}
+                        />
+                        <YAxis
+                            allowDecimals={false}
+                            tickLine={false}
+                            axisLine={false}
+                            width={32}
+                        />
+                        <ChartTooltip
+                            content={
+                                <ChartTooltipContent
+                                    labelFormatter={(label) =>
+                                        monthLong.format(monthDate(String(label)))
+                                    }
+                                />
+                            }
+                        />
+                        <Bar
+                            dataKey="count"
+                            fill="var(--color-count)"
+                            radius={[4, 4, 0, 0]}
+                        />
+                    </BarChart>
+                </ChartContainer>
+            ) : (
+                <p className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
+                    No shops yet
+                </p>
+            )}
+        </ChartCard>
     )
 }
+
+const mixConfig = {
+    active: {
+        label: "Active",
+        color: "var(--color-success)",
+    },
+    trialing: {
+        label: "On trial",
+        color: "var(--info)",
+    },
+    pastDue: {
+        label: "Past due",
+        color: "var(--color-destructive)",
+    },
+} satisfies ChartConfig
 
 function SubscriptionMix({ kpis }: { kpis: DashboardSummary["kpis"] }) {
     const segments = [
-        { label: "Active", count: kpis.activeSubscriptions, color: "bg-success" },
-        { label: "Trialing", count: kpis.trialingSubscriptions, color: "bg-info" },
-        { label: "Past due", count: kpis.pastDueSubscriptions, color: "bg-destructive" },
-    ]
-    const total = segments.reduce((sum, s) => sum + s.count, 0)
-    const share = (count: number) => Math.round((count / total) * 100)
+        { key: "active", name: "Active", value: kpis.activeSubscriptions },
+        { key: "trialing", name: "On trial", value: kpis.trialingSubscriptions },
+        { key: "pastDue", name: "Past due", value: kpis.pastDueSubscriptions },
+    ].filter((s) => s.value > 0)
+    const total = segments.reduce((sum, s) => sum + s.value, 0)
 
     return (
-        <div className="flex flex-col gap-4">
-            <div className="flex h-3 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
-                {segments
-                    .filter((s) => s.count > 0)
-                    .map((s) => (
-                        <div
-                            key={s.label}
-                            className={s.color}
-                            style={{ flexGrow: s.count, flexBasis: 0 }}
-                            title={`${s.label}: ${s.count}`}
-                        />
-                    ))}
-            </div>
-            <ul className="flex flex-col gap-2 text-sm">
-                {segments.map((s) => (
-                    <li key={s.label} className="flex items-center gap-2">
-                        <span className={cn("size-2 rounded-full", s.color)} />
-                        <span className="flex-1">{s.label}</span>
-                        <span className="font-medium tabular-nums">{s.count}</span>
-                        <span className="w-10 text-right text-xs tabular-nums text-muted-foreground">
-                            {share(s.count)}%
-                        </span>
-                    </li>
-                ))}
-            </ul>
-        </div>
+        <ChartCard title="Subscriptions" description="By status">
+            {total === 0 ? (
+                <p className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
+                    No subscriptions yet
+                </p>
+            ) : (
+                <>
+                    <div className="relative">
+                        <ChartContainer config={mixConfig} className="mx-auto aspect-square h-44">
+                            <PieChart>
+                                <ChartTooltip content={<ChartTooltipContent hideLabel />} />
+                                <Pie
+                                    data={segments}
+                                    dataKey="value"
+                                    nameKey="name"
+                                    innerRadius="65%"
+                                    outerRadius="90%"
+                                    paddingAngle={3}
+                                    strokeWidth={0}
+                                >
+                                    {segments.map((s) => (
+                                        <Cell key={s.key} fill={`var(--color-${s.key})`} />
+                                    ))}
+                                </Pie>
+                            </PieChart>
+                        </ChartContainer>
+                        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                            <span className="text-3xl font-semibold tracking-tight tabular-nums">{total}</span>
+                            <span className="text-xs text-muted-foreground">total</span>
+                        </div>
+                    </div>
+                    <ul className="mt-4 flex flex-col gap-2 text-sm">
+                        {segments.map((s) => (
+                            <li key={s.key} className="flex items-center gap-2">
+                                <span
+                                    className="size-2.5 rounded-full"
+                                    style={{ backgroundColor: `var(--color-${s.key})` }}
+                                />
+                                <span className="flex-1">{s.name}</span>
+                                <span className="font-medium tabular-nums">{s.value}</span>
+                                <span className="w-10 text-right text-xs tabular-nums text-muted-foreground">
+                                    {Math.round((s.value / total) * 100)}%
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            )}
+        </ChartCard>
     )
 }
 
-const WEEK_LABELS = ["0–6 days", "7–13 days", "14–20 days", "21–27 days"]
+const WEEK_LABELS = ["0–6d", "7–13d", "14–20d", "21–27d"]
 
-function UpcomingEndings({ weeks }: { weeks: DashboardSummary["upcomingEndings"] }) {
-    const max = Math.max(...weeks.map((w) => w.trials + w.billingPeriods))
+const endingsConfig = {
+    trials: {
+        label: "Trials ending",
+        color: "var(--info)",
+    },
+    billingPeriods: {
+        label: "Subscriptions ending",
+        color: "var(--color-primary)",
+    },
+} satisfies ChartConfig
+
+function EndingSoonChart({ weeks }: { weeks: DashboardSummary["upcomingEndings"] }) {
+    const hasData = weeks.some((w) => w.trials + w.billingPeriods > 0)
+    const data = weeks.map((week, i) => ({
+        week: WEEK_LABELS[i],
+        trials: week.trials,
+        billingPeriods: week.billingPeriods,
+    }))
 
     return (
-        <ul className="flex flex-col gap-3">
-            {weeks.map((week, i) => {
-                const total = week.trials + week.billingPeriods
-                const parts = [
-                    week.trials > 0 && plural(week.trials, "trial"),
-                    week.billingPeriods > 0 && plural(week.billingPeriods, "billing period"),
-                ].filter(Boolean)
-
-                return (
-                    <li key={WEEK_LABELS[i]} className="flex flex-col gap-1">
-                        <div className="flex justify-between gap-2 text-xs">
-                            <span className="text-muted-foreground">{WEEK_LABELS[i]}</span>
-                            <span className="tabular-nums">{parts.join(", ") || "None"}</span>
-                        </div>
-                        <div className="h-1.5 rounded-full bg-muted" aria-hidden="true">
-                            <div
-                                className="h-full rounded-full bg-primary"
-                                style={{ width: `${(total / max) * 100}%` }}
-                            />
-                        </div>
-                    </li>
-                )
-            })}
-        </ul>
+        <ChartCard title="Trials & subscriptions ending" description="Ending in the next 4 weeks">
+            {hasData ? (
+                <ChartContainer config={endingsConfig} className="h-44 w-full">
+                    <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -24 }}>
+                        <CartesianGrid vertical={false} />
+                        <XAxis
+                            dataKey="week"
+                            tickLine={false}
+                            axisLine={false}
+                            tickMargin={8}
+                        />
+                        <YAxis
+                            allowDecimals={false}
+                            tickLine={false}
+                            axisLine={false}
+                            width={28}
+                        />
+                        <ChartTooltip content={<ChartTooltipContent />} />
+                        <ChartLegend content={<ChartLegendContent />} />
+                        <Bar
+                            dataKey="trials"
+                            fill="var(--color-trials)"
+                            radius={[3, 3, 0, 0]}
+                        />
+                        <Bar
+                            dataKey="billingPeriods"
+                            fill="var(--color-billingPeriods)"
+                            radius={[3, 3, 0, 0]}
+                        />
+                    </BarChart>
+                </ChartContainer>
+            ) : (
+                <p className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
+                    Nothing ends in the next 4 weeks
+                </p>
+            )}
+        </ChartCard>
     )
 }
 
@@ -285,10 +422,27 @@ const GROUPS: {
     icon: LucideIcon
     iconClass: string
 }[] = [
-    { type: "TENANT_MIGRATION", title: "Tenant databases", icon: Database, iconClass: "text-warning" },
+    { type: "TENANT_MIGRATION", title: "Migrations", icon: Database, iconClass: "text-warning" },
     { type: "SUBSCRIPTION_PAST_DUE", title: "Past due", icon: CreditCard, iconClass: "text-destructive" },
     { type: "SUBSCRIPTION_ENDING_SOON", title: "Ending within 7 days", icon: Clock, iconClass: "text-info" },
 ]
+
+/** Backend detail strings say "tenant" — show "shop" instead, keep the rest literal. */
+function attentionDetail(item: DashboardAttentionItem): string {
+    if (item.type === "TENANT_MIGRATION") {
+        switch (item.migrationState) {
+            case "FAILED":
+                return "Shop migration failed"
+            case "UNAVAILABLE":
+                return "Shop database unavailable"
+            case "PENDING_MIGRATIONS":
+                return item.detail.replace("tenant migration(s)", "migrations")
+            default:
+                return item.detail
+        }
+    }
+    return item.detail
+}
 
 const PREVIEW_ROWS = 5
 
@@ -331,7 +485,7 @@ function AttentionGroup({
                             <span className="truncate">{item.tenantName}</span>
                             {item.type !== "SUBSCRIPTION_PAST_DUE" && (
                                 <span className="text-xs text-muted-foreground sm:shrink-0">
-                                    {item.detail}
+                                    {attentionDetail(item)}
                                     {item.date && ` · ${dateFormatter.format(new Date(item.date))}`}
                                 </span>
                             )}
@@ -354,7 +508,7 @@ function AttentionGroup({
 
 function Attention({ items, className }: { items: DashboardAttentionItem[]; className?: string }) {
     return (
-        <Card className={className}>
+        <Card className={cn("rounded-xl [--card-spacing:--spacing(5)]", className)}>
             <CardHeader>
                 <CardTitle>Needs attention</CardTitle>
             </CardHeader>
@@ -381,16 +535,16 @@ function Attention({ items, className }: { items: DashboardAttentionItem[]; clas
 
 function RecentTenants({ tenants }: { tenants: DashboardSummary["recentTenants"] }) {
     return (
-        <Card>
+        <Card className="rounded-xl [--card-spacing:--spacing(5)]">
             <CardHeader className="flex items-center justify-between gap-4">
-                <CardTitle>Recent tenants</CardTitle>
+                <CardTitle>Recent shops</CardTitle>
                 <Link to="/tenants" className="text-xs font-medium text-primary hover:underline">
                     View all
                 </Link>
             </CardHeader>
             <CardContent>
                 {tenants.length === 0 ? (
-                    <p className="py-4 text-sm text-muted-foreground">No tenants yet</p>
+                    <p className="py-4 text-sm text-muted-foreground">No shops yet</p>
                 ) : (
                     <ul className="divide-y">
                         {tenants.map((tenant) => (
@@ -428,46 +582,19 @@ function RecentTenants({ tenants }: { tenants: DashboardSummary["recentTenants"]
 function DashboardContent({ summary }: { summary: DashboardSummary }) {
     const { kpis, attention, recentTenants, tenantGrowth, upcomingEndings } = summary
 
-    // A chart with nothing to show is left out, and its neighbour takes the space.
-    const hasGrowth = tenantGrowth.some((m) => m.count > 0)
-    const hasSubscriptions =
-        kpis.activeSubscriptions + kpis.trialingSubscriptions + kpis.pastDueSubscriptions > 0
-    const hasEndings = upcomingEndings.some((w) => w.trials + w.billingPeriods > 0)
-
     return (
         <>
-            // Note: fake data
-            <MetricStrip summary={summary} />
+            <StatCards summary={summary} />
 
-            {(hasGrowth || hasSubscriptions) && (
-                <div className="grid gap-4 lg:grid-cols-3">
-                    {hasGrowth && (
-                        <ChartCard
-                            title="New tenants"
-                            className={hasSubscriptions ? "lg:col-span-2" : "lg:col-span-3"}
-                        >
-                            <TenantGrowthChart data={tenantGrowth} />
-                        </ChartCard>
-                    )}
-                    {hasSubscriptions && (
-                        <ChartCard
-                            title="Subscriptions"
-                            className={hasGrowth ? undefined : "lg:col-span-3"}
-                        >
-                            <SubscriptionMix kpis={kpis} />
-                        </ChartCard>
-                    )}
-                </div>
-            )}
+            <div className="grid items-start gap-4 lg:grid-cols-3">
+                <TenantGrowthChart data={tenantGrowth} />
+                <SubscriptionMix kpis={kpis} />
+            </div>
 
             <div className="grid items-start gap-4 lg:grid-cols-3">
                 <Attention items={attention} className="lg:col-span-2" />
                 <div className="flex flex-col gap-4">
-                    {hasEndings && (
-                        <ChartCard title="Ending soon">
-                            <UpcomingEndings weeks={upcomingEndings} />
-                        </ChartCard>
-                    )}
+                    <EndingSoonChart weeks={upcomingEndings} />
                     <RecentTenants tenants={recentTenants} />
                 </div>
             </div>
@@ -478,14 +605,21 @@ function DashboardContent({ summary }: { summary: DashboardSummary }) {
 function DashboardSkeleton() {
     return (
         <>
-            <Skeleton className="h-28 rounded-xl" />
+            <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+                {Array.from({ length: 4 }).map((_, i) => (
+                    <Skeleton key={i} className="h-36 rounded-xl" />
+                ))}
+            </div>
             <div className="grid gap-4 lg:grid-cols-3">
                 <Skeleton className="h-72 rounded-xl lg:col-span-2" />
                 <Skeleton className="h-72 rounded-xl" />
             </div>
             <div className="grid gap-4 lg:grid-cols-3">
                 <Skeleton className="h-80 rounded-xl lg:col-span-2" />
-                <Skeleton className="h-80 rounded-xl" />
+                <div className="flex flex-col gap-4">
+                    <Skeleton className="h-44 rounded-xl" />
+                    <Skeleton className="h-64 rounded-xl" />
+                </div>
             </div>
         </>
     )

@@ -34,7 +34,7 @@ type StatusFilter = "all" | SubscriptionStatus
 
 const STATUS_LABELS: Record<SubscriptionStatus, string> = {
     PENDING: "Pending",
-    TRIALING: "Trialing",
+    TRIALING: "On trial",
     ACTIVE: "Active",
     PAST_DUE: "Past due",
     CANCELED: "Canceled",
@@ -118,7 +118,7 @@ export default function SubscriptionsPage() {
                             setSearch(event.target.value)
                             setPage(0)
                         }}
-                        placeholder="Search tenant or plan…"
+                        placeholder="Search shop or plan…"
                         className="pl-8"
                     />
                 </div>
