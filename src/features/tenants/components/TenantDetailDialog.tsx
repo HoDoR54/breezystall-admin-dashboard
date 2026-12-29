@@ -1,6 +1,5 @@
 import type { ReactNode } from "react"
 
-import { Badge } from "@/components/ui/badge"
 import {
   Dialog,
   DialogContent,
@@ -18,62 +17,18 @@ import {
 } from "@/components/ui/table"
 import { ApiError } from "@/lib/types"
 
-import type { Tenant, TenantMigration, TenantMigrationState, TenantStatus } from "../api"
+import type { Tenant, TenantMigration } from "../api"
 import { useTenantMigrations } from "../hooks"
+import {
+  migrationEntryTag,
+  migrationStateTag,
+  tenantStatusTag,
+} from "../status"
 
 const dateTimeFormatter = new Intl.DateTimeFormat("en", {
   dateStyle: "medium",
   timeStyle: "short",
 })
-
-function statusBadge(status: TenantStatus) {
-  if (status === "ACTIVE") {
-    return (
-      <Badge className="border-success/30 bg-success/10 text-success">
-        Active
-      </Badge>
-    )
-  }
-  if (status === "SUSPENDED") {
-    return <Badge variant="destructive">Suspended</Badge>
-  }
-  return <Badge variant="outline">Inactive</Badge>
-}
-
-function migrationStateBadge(state: TenantMigrationState) {
-  switch (state) {
-    case "UP_TO_DATE":
-      return (
-        <Badge className="border-success/30 bg-success/10 text-success">
-          Up to date
-        </Badge>
-      )
-    case "PENDING_MIGRATIONS":
-      return (
-        <Badge className="border-warning/30 bg-warning/10 text-warning">
-          Pending migrations
-        </Badge>
-      )
-    case "FAILED":
-      return <Badge variant="destructive">Failed</Badge>
-    default:
-      return <Badge variant="outline">Unavailable</Badge>
-  }
-}
-
-function migrationEntryBadge(state: string | null) {
-  if (state === "SUCCESS") {
-    return (
-      <Badge className="border-success/30 bg-success/10 text-success">
-        Success
-      </Badge>
-    )
-  }
-  if (state === "FAILED") {
-    return <Badge variant="destructive">Failed</Badge>
-  }
-  return <Badge variant="outline">{state ?? "Unknown"}</Badge>
-}
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -107,7 +62,7 @@ export function TenantDetailDialog({
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 {tenant.name}
-                {statusBadge(tenant.status)}
+                {tenantStatusTag(tenant.status)}
               </DialogTitle>
             </DialogHeader>
 
@@ -133,7 +88,7 @@ export function TenantDetailDialog({
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-2">
                 <h3 className="text-sm font-medium">Migrations</h3>
-                {migrationStateBadge(tenant.migration.state)}
+                {migrationStateTag(tenant.migration.state)}
                 <span className="text-xs text-muted-foreground">
                   {tenant.migration.appliedCount}/
                   {tenant.migration.totalCount} applied
@@ -180,7 +135,7 @@ export function TenantDetailDialog({
                           </TableCell>
                           <TableCell>{migration.description}</TableCell>
                           <TableCell>
-                            {migrationEntryBadge(migration.state)}
+                            {migrationEntryTag(migration.state)}
                           </TableCell>
                           <TableCell className="text-muted-foreground">
                             {migration.installedOn

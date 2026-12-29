@@ -7,7 +7,6 @@ import { z } from "zod"
 
 import { ConfirmDialog } from "@/components/ConfirmDialog"
 import { PageBreadcrumb } from "@/components/PageBreadcrumb"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -21,6 +20,7 @@ import { ApiError } from "@/lib/types"
 import { toastApiError, toastError, toastSuccess } from "@/lib/toast"
 
 import { useCreateTenant } from "../hooks"
+import { tenantStatusTag } from "../status"
 import type { TenantCreatedResponse } from "../api"
 
 const DATABASE_NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/
@@ -146,9 +146,7 @@ export default function CreateTenantPage() {
                   {createdTenant.slug} · {createdTenant.databaseName}
                 </p>
               </div>
-              <Badge className="border-success/30 bg-success/10 text-success">
-                {createdTenant.status}
-              </Badge>
+              {tenantStatusTag(createdTenant.status)}
             </div>
           </CardHeader>
           <CardContent className="flex flex-col gap-5">

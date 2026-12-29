@@ -2,7 +2,7 @@ import { createColumnHelper } from "@tanstack/react-table";
 import { Pencil, Trash2 } from "lucide-react";
 
 import type { DataTableFeatures } from "@/components/data-table";
-import { Badge } from "@/components/ui/badge";
+import { StatusTag } from "@/components/StatusTag";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -49,11 +49,9 @@ export function createUserColumns({ onUpdate, onDelete }: UserColumnActions) {
       header: "Verification",
       cell: ({ row }) =>
         row.original.emailVerified ? (
-          <Badge className="border-success/30 bg-success/10 text-success">
-            Verified
-          </Badge>
+          <StatusTag tone="done">Verified</StatusTag>
         ) : (
-          <Badge variant="outline">Unverified</Badge>
+          <StatusTag tone="asked">Unverified</StatusTag>
         ),
     }),
     columnHelper.accessor("createdAt", {

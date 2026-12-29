@@ -1,8 +1,14 @@
 import { createColumnHelper } from "@tanstack/react-table"
 
 import type { DataTableFeatures } from "@/components/data-table"
+import { StatusTag } from "@/components/StatusTag"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 import type { AuditRequestGroup } from "./api"
 
@@ -50,18 +56,24 @@ export function auditColumns(onViewRequest: (requestId: string) => void) {
             header: "Request",
             enableSorting: false,
             cell: ({ row }) => (
-                <Button
-                    variant="ghost"
-                    size="xs"
-                    className="font-mono text-xs"
-                    title={row.original.requestId}
-                    onClick={(event) => {
-                        event.stopPropagation()
-                        onViewRequest(row.original.requestId)
-                    }}
-                >
-                    {shortId(row.original.requestId)}
-                </Button>
+                <Tooltip>
+                    <TooltipTrigger
+                        render={
+                            <Button
+                                variant="ghost"
+                                size="xs"
+                                className="font-mono text-xs"
+                                onClick={(event) => {
+                                    event.stopPropagation()
+                                    onViewRequest(row.original.requestId)
+                                }}
+                            />
+                        }
+                    >
+                        {shortId(row.original.requestId)}
+                    </TooltipTrigger>
+                    <TooltipContent>{row.original.requestId}</TooltipContent>
+                </Tooltip>
             ),
         }),
         columnHelper.accessor((row) => row.items.length, {
@@ -105,18 +117,14 @@ export function auditColumns(onViewRequest: (requestId: string) => void) {
             cell: ({ row }) => {
                 const failed = failedCount(row.original)
                 if (failed === 0) {
-                    return (
-                        <Badge className="border-success/30 bg-success/10 text-success">
-                            Success
-                        </Badge>
-                    )
+                    return <StatusTag tone="done">Success</StatusTag>
                 }
                 return (
-                    <Badge variant="destructive">
+                    <StatusTag tone="problem">
                         {failed === row.original.items.length
                             ? "Failed"
                             : `${failed} failed`}
-                    </Badge>
+                    </StatusTag>
                 )
             },
         }),

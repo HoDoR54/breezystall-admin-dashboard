@@ -7,7 +7,6 @@ import { z } from "zod"
 
 import { ErrorState } from "@/components/ErrorState"
 import { PageBreadcrumb } from "@/components/PageBreadcrumb"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -15,6 +14,7 @@ import { ApiError } from "@/lib/types"
 import { toastApiError, toastSuccess } from "@/lib/toast"
 
 import { useTenant, useUpdateTenant } from "../hooks"
+import { tenantStatusTag } from "../status"
 
 const updateTenantSchema = z.object({
   name: z
@@ -134,15 +134,7 @@ export default function UpdateTenantPage() {
             Database:{" "}
             <code className="text-foreground">{tenant.databaseName}</code>
           </span>
-          {tenant.status === "ACTIVE" ? (
-            <Badge className="border-success/30 bg-success/10 text-success">
-              Active
-            </Badge>
-          ) : tenant.status === "SUSPENDED" ? (
-            <Badge variant="destructive">Suspended</Badge>
-          ) : (
-            <Badge variant="outline">Inactive</Badge>
-          )}
+          {tenantStatusTag(tenant.status)}
         </div>
 
         <form

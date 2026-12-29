@@ -2,6 +2,7 @@ import { createColumnHelper } from "@tanstack/react-table"
 import { Pencil, Trash2 } from "lucide-react"
 
 import type { DataTableFeatures } from "@/components/data-table"
+import { ActiveStatusTag } from "@/components/StatusTag"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -58,13 +59,7 @@ export function createRoleColumns({
     roleColumnHelper.accessor("active", {
         header: "Status",
         cell: ({ row }) =>
-            row.original.active ? (
-                <Badge className="border-success/30 bg-success/10 text-success">
-                    Active
-                </Badge>
-            ) : (
-                <Badge variant="outline">Inactive</Badge>
-            ),
+            <ActiveStatusTag active={row.original.active} />,
     }),
     roleColumnHelper.display({
         id: "actions",

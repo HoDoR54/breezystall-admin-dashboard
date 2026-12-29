@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dialog"
 import { ErrorState } from "@/components/ErrorState"
 import { PageBreadcrumb } from "@/components/PageBreadcrumb"
-import { Badge } from "@/components/ui/badge"
+import { StatusTag } from "@/components/StatusTag"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -248,9 +248,7 @@ export default function DemoRequestsPage() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               Shop created
-              <Badge className="border-success/30 bg-success/10 text-success">
-                Approved
-              </Badge>
+              <StatusTag tone="yes">Approved</StatusTag>
             </DialogTitle>
             <DialogDescription>
               {approval?.request.shopName} is ready. Credentials were also

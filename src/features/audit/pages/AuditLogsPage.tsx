@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 import { ErrorState } from "@/components/ErrorState"
 import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { DataTable } from "@/components/data-table"
+import { StatusTag } from "@/components/StatusTag"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -75,15 +76,9 @@ function AuditItemCard({ item }: { item: AuditLog }) {
                 <Badge variant="outline" className="font-mono text-xs">
                     {item.action}
                 </Badge>
-                <Badge
-                    className={
-                        item.success
-                            ? "border-success/30 bg-success/10 text-success"
-                            : "border-destructive/30 bg-destructive/10 text-destructive"
-                    }
-                >
+                <StatusTag tone={item.success ? "done" : "problem"}>
                     {item.success ? "Success" : "Failed"}
-                </Badge>
+                </StatusTag>
                 <span className="ml-auto text-xs text-muted-foreground">
                     {dateTimeFormatter.format(new Date(item.createdAt))}
                 </span>

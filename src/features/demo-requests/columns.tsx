@@ -2,7 +2,7 @@ import { createColumnHelper } from "@tanstack/react-table"
 import { Check, MoreVertical, X } from "lucide-react"
 
 import type { DataTableFeatures } from "@/components/data-table"
-import { Badge } from "@/components/ui/badge"
+import { StatusTag } from "@/components/StatusTag"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -35,16 +35,12 @@ interface DemoRequestColumnActions {
 
 export function statusBadge(status: DemoRequestStatus) {
   if (status === "APPROVED") {
-    return (
-      <Badge className="border-success/30 bg-success/10 text-success">
-        Approved
-      </Badge>
-    )
+    return <StatusTag tone="yes">Approved</StatusTag>
   }
   if (status === "REJECTED") {
-    return <Badge variant="destructive">Rejected</Badge>
+    return <StatusTag tone="back">Rejected</StatusTag>
   }
-  return <Badge variant="outline">Pending</Badge>
+  return <StatusTag tone="asked">Pending</StatusTag>
 }
 
 export function createDemoRequestColumns({
@@ -80,12 +76,18 @@ export function createDemoRequestColumns({
       enableSorting: false,
       cell: ({ row }) =>
         row.original.message ? (
-          <span
-            className="block max-w-56 truncate text-sm text-muted-foreground"
-            title={row.original.message}
-          >
-            {row.original.message}
-          </span>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <span className="block max-w-56 truncate text-sm text-muted-foreground" />
+              }
+            >
+              {row.original.message}
+            </TooltipTrigger>
+            <TooltipContent className="max-w-72 whitespace-normal">
+              {row.original.message}
+            </TooltipContent>
+          </Tooltip>
         ) : (
           <span className="text-muted-foreground">—</span>
         ),

@@ -11,6 +11,7 @@ import {
 
 import { Can } from "@/features/auth/hooks"
 import type { DataTableFeatures } from "@/components/data-table"
+import { ActiveStatusTag, StatusTag } from "@/components/StatusTag"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -55,29 +56,17 @@ export function formatMoney(amount: number, currency: string): string {
 export function subscriptionStatusBadge(status: SubscriptionStatus) {
     switch (status) {
         case "ACTIVE":
-            return (
-                <Badge className="border-success/30 bg-success/10 text-success">
-                    Active
-                </Badge>
-            )
+            return <StatusTag tone="done">Active</StatusTag>
         case "TRIALING":
-            return (
-                <Badge className="border-info/30 bg-info/10 text-info">
-                    On trial
-                </Badge>
-            )
+            return <StatusTag tone="planned">On trial</StatusTag>
         case "PENDING":
-            return <Badge variant="outline">Pending</Badge>
+            return <StatusTag tone="asked">Pending</StatusTag>
         case "PAST_DUE":
-            return (
-                <Badge className="border-warning/30 bg-warning/10 text-warning">
-                    Past due
-                </Badge>
-            )
+            return <StatusTag tone="problem">Past due</StatusTag>
         case "CANCELED":
-            return <Badge variant="secondary">Canceled</Badge>
+            return <StatusTag tone="draft">Canceled</StatusTag>
         case "EXPIRED":
-            return <Badge variant="destructive">Expired</Badge>
+            return <StatusTag tone="problem">Expired</StatusTag>
     }
 }
 
@@ -125,14 +114,7 @@ export function createFeatureColumns({
         }),
         featureColumnHelper.accessor("active", {
             header: "Status",
-            cell: ({ row }) =>
-                row.original.active ? (
-                    <Badge className="border-success/30 bg-success/10 text-success">
-                        Active
-                    </Badge>
-                ) : (
-                    <Badge variant="outline">Inactive</Badge>
-                ),
+            cell: ({ row }) => <ActiveStatusTag active={row.original.active} />,
         }),
         featureColumnHelper.display({
             id: "actions",
@@ -255,14 +237,7 @@ export function createPlanColumns({
         }),
         planColumnHelper.accessor("active", {
             header: "Status",
-            cell: ({ row }) =>
-                row.original.active ? (
-                    <Badge className="border-success/30 bg-success/10 text-success">
-                        Active
-                    </Badge>
-                ) : (
-                    <Badge variant="outline">Inactive</Badge>
-                ),
+            cell: ({ row }) => <ActiveStatusTag active={row.original.active} />,
         }),
         planColumnHelper.display({
             id: "actions",

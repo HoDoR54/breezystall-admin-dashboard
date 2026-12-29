@@ -8,7 +8,6 @@ import {
 } from "lucide-react"
 
 import type { DataTableFeatures } from "@/components/data-table"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -27,8 +26,8 @@ import { Can } from "@/features/auth/hooks"
 import type {
   Tenant,
   TenantMigrationCatalogEntry,
-  TenantStatus,
 } from "./api"
+import { tenantStatusTag } from "./status"
 
 const columnHelper = createColumnHelper<DataTableFeatures, Tenant>()
 
@@ -47,20 +46,6 @@ interface TenantColumnActions {
   onAction: (tenant: Tenant, action: TenantAction) => void
 }
 
-function statusBadge(status: TenantStatus) {
-  if (status === "ACTIVE") {
-    return (
-      <Badge className="border-success/30 bg-success/10 text-success">
-        Active
-      </Badge>
-    )
-  }
-  if (status === "SUSPENDED") {
-    return <Badge variant="destructive">Suspended</Badge>
-  }
-  return <Badge variant="outline">Inactive</Badge>
-}
-
 export function createTenantColumns({
   onUpdate,
   onAction,
@@ -74,7 +59,7 @@ export function createTenantColumns({
     }),
     columnHelper.accessor("status", {
       header: "Status",
-      cell: ({ row }) => statusBadge(row.original.status),
+      cell: ({ row }) => tenantStatusTag(row.original.status),
     }),
     columnHelper.accessor("createdAt", {
       header: "Created",

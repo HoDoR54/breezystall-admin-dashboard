@@ -1,12 +1,10 @@
 import {
+    ArrowRight,
     ArrowUpRight,
-    CheckCircle2,
-    Clock,
-    CreditCard,
-    Database,
-    type LucideIcon,
+    TriangleAlert,
+    X,
 } from "lucide-react"
-import { useEffect, useRef, useState } from "react"
+import { useState } from "react"
 import { Link } from "react-router-dom"
 import {
     Bar,
@@ -21,9 +19,10 @@ import {
 
 import { ErrorState } from "@/components/ErrorState"
 import { PageBreadcrumb } from "@/components/PageBreadcrumb"
-import { Badge } from "@/components/ui/badge"
+import { tenantStatusTag } from "@/features/tenants/status"
 import {
     Card,
+    CardAction,
     CardContent,
     CardDescription,
     CardHeader,
@@ -38,6 +37,11 @@ import {
     type ChartConfig,
 } from "@/components/ui/chart"
 import { Skeleton } from "@/components/ui/skeleton"
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
 import type { DashboardAttentionItem, DashboardSummary } from "../api"
@@ -60,30 +64,6 @@ const monthDate = (month: string) => new Date(`${month}-01T00:00:00Z`)
 
 /* ---------- headline figures ---------- */
 
-function useCountUp(to: number, duration = 900) {
-    const [value, setValue] = useState(0)
-    const fromRef = useRef(0)
-
-    useEffect(() => {
-        const from = fromRef.current
-        if (from === to) return
-        const start = performance.now()
-        let raf = 0
-        const tick = (now: number) => {
-            const t = Math.min((now - start) / duration, 1)
-            const eased = 1 - Math.pow(1 - t, 3)
-            const v = Math.round(from + (to - from) * eased)
-            fromRef.current = v
-            setValue(v)
-            if (t < 1) raf = requestAnimationFrame(tick)
-        }
-        raf = requestAnimationFrame(tick)
-        return () => cancelAnimationFrame(raf)
-    }, [to, duration])
-
-    return value
-}
-
 function StatCard({
     label,
     value,
@@ -99,49 +79,28 @@ function StatCard({
     href: string
     hero?: boolean
 }) {
-    const shown = useCountUp(value)
-
     return (
         <Link
             to={href}
             className={cn(
-                "group relative flex min-h-36 flex-col rounded-xl p-5 transition-transform duration-300 hover:-translate-y-0.5",
-                hero
-                    ? "bg-primary text-primary-foreground shadow-lg"
-                    : "bg-card ring-1 ring-foreground/10 hover:ring-foreground/20",
+                "group relative flex min-h-36 flex-col rounded-xl p-5 ring-1 ring-foreground/10 transition-shadow duration-300 hover:ring-foreground/25",
+                hero && "xl:col-span-2",
                 focusRing
             )}
         >
             <div className="flex items-start justify-between gap-2">
-                <span
-                    className={cn(
-                        "text-sm font-medium",
-                        hero ? "text-primary-foreground/80" : "text-muted-foreground"
-                    )}
-                >
-                    {label}
-                </span>
-                <span
-                    className={cn(
-                        "grid size-8 place-items-center rounded-full transition-transform duration-300 group-hover:rotate-45",
-                        hero
-                            ? "bg-primary-foreground/15 text-primary-foreground"
-                            : "bg-muted text-foreground"
-                    )}
-                >
-                    <ArrowUpRight className="size-4" />
-                </span>
+                <span className="text-sm font-medium text-muted-foreground">{label}</span>
+                <ArrowUpRight className="size-4 text-muted-foreground transition-colors group-hover:text-foreground" />
             </div>
-            <span className="mt-auto text-4xl font-semibold tracking-tight tabular-nums xl:text-5xl">
-                {shown}
-            </span>
             <span
                 className={cn(
-                    "mt-1.5 text-xs",
-                    hero ? "text-primary-foreground/70" : "text-muted-foreground",
-                    noteClass
+                    "mt-auto tracking-tight tabular-nums",
+                    hero ? "text-5xl font-semibold text-primary" : "text-3xl font-medium"
                 )}
             >
+                {value}
+            </span>
+            <span className={cn("mt-1.5 text-xs text-muted-foreground", noteClass)}>
                 {note}
             </span>
         </Link>
@@ -159,7 +118,7 @@ function StatCards({ summary }: { summary: DashboardSummary }) {
     const trialsThisWeek = upcomingEndings[0]?.trials ?? 0
 
     return (
-        <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 xl:grid-cols-5">
             <StatCard
                 hero
                 label="Active subscriptions"
@@ -229,14 +188,13 @@ function TenantGrowthChart({ data }: { data: DashboardSummary["tenantGrowth"] })
     const hasData = data.some((d) => d.count > 0)
 
     return (
-        <ChartCard
-            title="New shops"
-            description="Shops created per month"
-            className="lg:col-span-2"
-        >
+        <ChartCard title="New shops" className="lg:col-span-2">
             {hasData ? (
                 <ChartContainer config={growthConfig} className="h-64 w-full">
-                    <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
+                    <BarChart
+                        data={data}
+                        margin={{ top: 8, right: 8, bottom: 0, left: -16 }}
+                    >
                         <CartesianGrid vertical={false} />
                         <XAxis
                             dataKey="month"
@@ -247,6 +205,7 @@ function TenantGrowthChart({ data }: { data: DashboardSummary["tenantGrowth"] })
                         />
                         <YAxis
                             allowDecimals={false}
+                            tickCount={4}
                             tickLine={false}
                             axisLine={false}
                             width={32}
@@ -300,7 +259,7 @@ function SubscriptionMix({ kpis }: { kpis: DashboardSummary["kpis"] }) {
     const total = segments.reduce((sum, s) => sum + s.value, 0)
 
     return (
-        <ChartCard title="Subscriptions" description="By status">
+        <ChartCard title="Subscriptions">
             {total === 0 ? (
                 <p className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
                     No subscriptions yet
@@ -374,7 +333,7 @@ function EndingSoonChart({ weeks }: { weeks: DashboardSummary["upcomingEndings"]
     }))
 
     return (
-        <ChartCard title="Trials & subscriptions ending" description="Ending in the next 4 weeks">
+        <ChartCard title="Ending soon" description="Trials and subscriptions, next 4 weeks">
             {hasData ? (
                 <ChartContainer config={endingsConfig} className="h-44 w-full">
                     <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -24 }}>
@@ -416,15 +375,10 @@ function EndingSoonChart({ weeks }: { weeks: DashboardSummary["upcomingEndings"]
 
 /* ---------- attention ---------- */
 
-const GROUPS: {
-    type: DashboardAttentionItem["type"]
-    title: string
-    icon: LucideIcon
-    iconClass: string
-}[] = [
-    { type: "TENANT_MIGRATION", title: "Migrations", icon: Database, iconClass: "text-warning" },
-    { type: "SUBSCRIPTION_PAST_DUE", title: "Past due", icon: CreditCard, iconClass: "text-destructive" },
-    { type: "SUBSCRIPTION_ENDING_SOON", title: "Ending within 7 days", icon: Clock, iconClass: "text-info" },
+const GROUP_ORDER: DashboardAttentionItem["type"][] = [
+    "TENANT_MIGRATION",
+    "SUBSCRIPTION_PAST_DUE",
+    "SUBSCRIPTION_ENDING_SOON",
 ]
 
 /** Backend detail strings say "tenant" — show "shop" instead, keep the rest literal. */
@@ -446,50 +400,74 @@ function attentionDetail(item: DashboardAttentionItem): string {
 
 const PREVIEW_ROWS = 5
 
-function AttentionGroup({
-    group,
-    items,
-}: {
-    group: (typeof GROUPS)[number]
-    items: DashboardAttentionItem[]
-}) {
+function isProblem(item: DashboardAttentionItem) {
+    return (
+        item.type === "SUBSCRIPTION_PAST_DUE" ||
+        item.migrationState === "FAILED" ||
+        item.migrationState === "UNAVAILABLE"
+    )
+}
+
+function AttentionList({ items }: { items: DashboardAttentionItem[] }) {
     const [expanded, setExpanded] = useState(false)
     const visible = expanded ? items : items.slice(0, PREVIEW_ROWS)
     const hidden = items.length - PREVIEW_ROWS
-    const broken = items.some(
-        (i) => i.migrationState === "FAILED" || i.migrationState === "UNAVAILABLE"
-    )
-    const Icon = group.icon
 
     return (
-        <section>
-            <h3 className="flex items-center gap-2 px-2 pb-1 text-sm font-medium">
-                <Icon className={cn("size-4", broken ? "text-destructive" : group.iconClass)} />
-                {group.title}
-                <span className="text-muted-foreground tabular-nums">{items.length}</span>
-            </h3>
-            <ul className="divide-y">
+        <>
+            <ul className="flex flex-col">
                 {visible.map((item, index) => (
                     <li key={`${item.tenantId}-${index}`}>
-                        <Link
-                            to={
-                                item.type === "TENANT_MIGRATION"
-                                    ? `/tenants/${item.tenantId}/edit`
-                                    : "/subscriptions"
-                            }
-                            className={cn(
-                                "flex flex-col rounded-sm px-2 py-2 text-sm transition-colors hover:bg-muted sm:flex-row sm:items-center sm:justify-between sm:gap-4",
-                                focusRing
-                            )}
-                        >
-                            <span className="truncate">{item.tenantName}</span>
-                            {item.type !== "SUBSCRIPTION_PAST_DUE" && (
-                                <span className="text-xs text-muted-foreground sm:shrink-0">
-                                    {attentionDetail(item)}
-                                    {item.date && ` · ${dateFormatter.format(new Date(item.date))}`}
+                        <Tooltip>
+                            <TooltipTrigger
+                                render={
+                                    <Link
+                                        to={
+                                            item.type === "TENANT_MIGRATION"
+                                                ? `/tenants/${item.tenantId}/edit`
+                                                : "/subscriptions"
+                                        }
+                                        className={cn(
+                                            "block rounded-md px-3 py-2.5 transition-colors hover:bg-muted",
+                                            focusRing
+                                        )}
+                                    />
+                                }
+                            >
+                                <span className="flex items-baseline justify-between gap-3">
+                                    <span className="truncate text-sm">
+                                        {item.tenantName}
+                                    </span>
+                                    {item.date && (
+                                        <span className="shrink-0 text-xs text-muted-foreground">
+                                            {dateFormatter.format(new Date(item.date))}
+                                        </span>
+                                    )}
                                 </span>
-                            )}
-                        </Link>
+                                <span
+                                    className={cn(
+                                        "block truncate text-xs",
+                                        isProblem(item)
+                                            ? "font-medium text-destructive"
+                                            : "text-muted-foreground"
+                                    )}
+                                >
+                                    {attentionDetail(item)}
+                                </span>
+                            </TooltipTrigger>
+                            <TooltipContent
+                                side="left"
+                                sideOffset={8}
+                                className="flex-col items-start gap-0.5"
+                            >
+                                <span>{attentionDetail(item)}</span>
+                                {item.date && (
+                                    <span className="text-background/70">
+                                        {dateFormatter.format(new Date(item.date))}
+                                    </span>
+                                )}
+                            </TooltipContent>
+                        </Tooltip>
                     </li>
                 ))}
             </ul>
@@ -497,35 +475,46 @@ function AttentionGroup({
                 <button
                     type="button"
                     onClick={() => setExpanded((v) => !v)}
-                    className={cn("rounded-sm px-2 py-1 text-xs font-medium text-primary hover:underline", focusRing)}
+                    className={cn("rounded-sm px-3 py-1.5 text-xs font-medium text-primary hover:underline", focusRing)}
                 >
                     {expanded ? "Show fewer" : `Show ${hidden} more`}
                 </button>
             )}
-        </section>
+        </>
     )
 }
 
-function Attention({ items, className }: { items: DashboardAttentionItem[]; className?: string }) {
+function AttentionPanel({
+    items,
+    onClose,
+}: {
+    items: DashboardAttentionItem[]
+    onClose: () => void
+}) {
     return (
-        <Card className={cn("rounded-xl [--card-spacing:--spacing(5)]", className)}>
+        <Card className="w-full rounded-xl [--card-spacing:--spacing(5)]">
             <CardHeader>
                 <CardTitle>Needs attention</CardTitle>
+                <CardAction>
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        aria-label="Close"
+                        className={cn(
+                            "rounded-sm p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                            focusRing
+                        )}
+                    >
+                        <X className="size-4" />
+                    </button>
+                </CardAction>
             </CardHeader>
-            <CardContent className="flex flex-col gap-4">
-                {items.length === 0 ? (
-                    <p className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
-                        <CheckCircle2 className="size-4 text-success" />
-                        Nothing needs attention right now
-                    </p>
-                ) : (
-                    GROUPS.map((group) => {
-                        const inGroup = items.filter((i) => i.type === group.type)
-                        return inGroup.length === 0 ? null : (
-                            <AttentionGroup key={group.type} group={group} items={inGroup} />
-                        )
-                    })
-                )}
+            <CardContent>
+                <AttentionList
+                    items={GROUP_ORDER.flatMap((type) =>
+                        items.filter((i) => i.type === type)
+                    )}
+                />
             </CardContent>
         </Card>
     )
@@ -558,11 +547,7 @@ function RecentTenants({ tenants }: { tenants: DashboardSummary["recentTenants"]
                                 >
                                     <span className="flex min-w-0 items-center gap-2 text-sm">
                                         <span className="truncate">{tenant.name}</span>
-                                        {tenant.status !== "ACTIVE" && (
-                                            <Badge variant={tenant.status === "SUSPENDED" ? "destructive" : "outline"}>
-                                                {tenant.status === "SUSPENDED" ? "Suspended" : "Inactive"}
-                                            </Badge>
-                                        )}
+                                        {tenant.status !== "ACTIVE" && tenantStatusTag(tenant.status)}
                                     </span>
                                     <span className="shrink-0 text-xs text-muted-foreground">
                                         {dateFormatter.format(new Date(tenant.createdAt))}
@@ -581,33 +566,77 @@ function RecentTenants({ tenants }: { tenants: DashboardSummary["recentTenants"]
 
 function DashboardContent({ summary }: { summary: DashboardSummary }) {
     const { kpis, attention, recentTenants, tenantGrowth, upcomingEndings } = summary
+    const [showAttention, setShowAttention] = useState(false)
 
     return (
-        <>
-            <StatCards summary={summary} />
+        <div className="flex items-start">
+            <div className="flex min-w-0 flex-1 flex-col gap-4">
+                {attention.length > 0 && (
+                    <button
+                        type="button"
+                        onClick={() => setShowAttention((v) => !v)}
+                        aria-expanded={showAttention}
+                        className={cn(
+                            "flex w-full items-center justify-between gap-3 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-left text-sm font-medium text-destructive transition-colors hover:bg-destructive/15",
+                            focusRing
+                        )}
+                    >
+                        <span className="flex items-center gap-2">
+                            <TriangleAlert className="size-4 shrink-0" />
+                            {attention.length === 1
+                                ? "1 item needs attention"
+                                : `${attention.length} items need attention`}
+                        </span>
+                        <ArrowRight
+                            className={cn(
+                                "size-4 shrink-0 transition-transform",
+                                showAttention && "rotate-90"
+                            )}
+                        />
+                    </button>
+                )}
 
-            <div className="grid items-start gap-4 lg:grid-cols-3">
-                <TenantGrowthChart data={tenantGrowth} />
-                <SubscriptionMix kpis={kpis} />
-            </div>
+                <StatCards summary={summary} />
 
-            <div className="grid items-start gap-4 lg:grid-cols-3">
-                <Attention items={attention} className="lg:col-span-2" />
-                <div className="flex flex-col gap-4">
+                <div className="grid items-start gap-4 lg:grid-cols-3">
+                    <TenantGrowthChart data={tenantGrowth} />
+                    <SubscriptionMix kpis={kpis} />
+                </div>
+
+                <div className="grid items-start gap-4 lg:grid-cols-3">
                     <EndingSoonChart weeks={upcomingEndings} />
                     <RecentTenants tenants={recentTenants} />
                 </div>
             </div>
-        </>
+
+            {attention.length > 0 && (
+                <div
+                    className={cn(
+                        "shrink-0 overflow-hidden transition-[width] duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none",
+                        showAttention ? "w-[31rem]" : "w-0"
+                    )}
+                >
+                    <div className="ml-4 w-[30rem]">
+                        <AttentionPanel
+                            items={attention}
+                            onClose={() => setShowAttention(false)}
+                        />
+                    </div>
+                </div>
+            )}
+        </div>
     )
 }
 
 function DashboardSkeleton() {
     return (
         <>
-            <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-4 xl:grid-cols-5">
                 {Array.from({ length: 4 }).map((_, i) => (
-                    <Skeleton key={i} className="h-36 rounded-xl" />
+                    <Skeleton
+                        key={i}
+                        className={cn("h-36 rounded-xl", i === 0 && "xl:col-span-2")}
+                    />
                 ))}
             </div>
             <div className="grid gap-4 lg:grid-cols-3">

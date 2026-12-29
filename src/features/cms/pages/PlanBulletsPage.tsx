@@ -9,6 +9,7 @@ import { DataTable, type DataTableFeatures } from "@/components/data-table"
 import { ErrorState } from "@/components/ErrorState"
 import { PageBreadcrumb } from "@/components/PageBreadcrumb"
 import { Badge } from "@/components/ui/badge"
+import { ActiveStatusTag } from "@/components/StatusTag"
 
 import { cmsApi, type CmsPlanItem } from "../api"
 import { PricingPreview } from "../components/preview/PricingPreview"
@@ -46,13 +47,7 @@ const planColumns = planColumnHelper.columns([
     planColumnHelper.accessor("active", {
         header: "Status",
         cell: ({ row }) =>
-            row.original.active ? (
-                <Badge className="border-success/30 bg-success/10 text-success">
-                    Active
-                </Badge>
-            ) : (
-                <Badge variant="outline">Inactive</Badge>
-            ),
+            <ActiveStatusTag active={row.original.active} />,
     }),
 ])
 
