@@ -17,6 +17,20 @@ export function useLogin() {
     })
 }
 
+export function useChangePassword() {
+    const clear = useAuthStore((s) => s.clear)
+
+    return useMutation({
+        mutationFn: authApi.changePassword,
+        onSuccess: () => {
+            // The backend revokes every refresh token on password change, so
+            // the session cannot be kept — send the user back to login.
+            clear()
+            window.location.assign("/login?passwordChanged=1")
+        },
+    })
+}
+
 export function useLogout() {
     const refreshToken = useAuthStore((s) => s.refreshToken)
     const clear = useAuthStore((s) => s.clear)

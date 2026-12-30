@@ -25,7 +25,8 @@ React 19 / TypeScript admin dashboard (Vite 8, Tailwind v4, shadcn "base-nova" o
 - Tokens in localStorage via zustand persist — backend sets no cookies and JS cannot create `httpOnly` ones, so cookie storage would be equivalent-insecurity with more complexity. XSS exposure accepted for an internal admin dashboard.
 - On any 401: try `/refresh` once, retry original request; refresh 401 → clear tokens → `/login`. Schedule proactive refresh at `expiresIn − 60s`.
 - Permissions are baked into the JWT at issue time — RBAC changes propagate only on refresh (~15 min). `/me` returns the claim snapshot, not live DB state. After mutating roles, tell the user and refresh own session.
-- **Platform user management** exists at `/platform/users` (create/list/get/update/suspend/delete, `platform_user:*` perms; create page at `/users/new`). There is **no password-reset endpoint** for platform users. See `PlatformUserController` in `breezystall-backend` for the contract.
+- **Platform user management** exists at `/platform/users` (create/list/get/update/suspend/delete, `platform_user:*` perms; create page at `/users/new`). There is **no admin-initiated password reset** for platform users — only self-service `POST /platform/auth/change-password` (see `PlatformAuthController`). See `PlatformUserController` in `breezystall-backend` for the contract.
+- `AuthUser.mustChangePassword` marks temporary-password accounts (admin-created users/tenants). The backend 401s their tokens on every non-auth endpoint; `ProtectedRoute` redirects them to `/change-password` (`features/auth/ChangePasswordPage.tsx`), which clears the session on success (refresh tokens are revoked) and returns to `/login?passwordChanged=1`.
 - `system:true` roles can't be updated/deleted (backend 500s); duplicate role names and deleting in-use roles also 500 — check client-side, hide actions in UI.
 
 ## UI conventions

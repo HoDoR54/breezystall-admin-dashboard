@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Navigate, Outlet } from "react-router-dom"
+import { Navigate, Outlet, useLocation } from "react-router-dom"
 
 import { authApi } from "@/features/auth/api"
 import { useAuthStore } from "@/features/auth/store"
@@ -15,6 +15,7 @@ export default function ProtectedRoute({ permission }: ProtectedRouteProps) {
     const expiresAt = useAuthStore((s) => s.expiresAt)
     const user = useAuthStore((s) => s.user)
     const setUser = useAuthStore((s) => s.setUser)
+    const location = useLocation()
     const [hydrated, setHydrated] = useState(!!user)
 
     useEffect(() => {
@@ -56,6 +57,10 @@ export default function ProtectedRoute({ permission }: ProtectedRouteProps) {
                 <Skeleton className="h-64 w-full" />
             </div>
         )
+    }
+
+    if (user?.mustChangePassword && location.pathname !== "/change-password") {
+        return <Navigate to="/change-password" replace />
     }
 
     if (permission && !user?.permissions.includes(permission)) {

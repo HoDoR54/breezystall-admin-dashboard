@@ -12,6 +12,7 @@ export interface AuthUser {
     lastName: string
     email: string
     role: RoleRef
+    mustChangePassword: boolean
     permissions: string[]
 }
 
@@ -27,6 +28,11 @@ export interface LoginRequest {
     password: string
 }
 
+export interface ChangePasswordRequest {
+    currentPassword: string
+    newPassword: string
+}
+
 export const authApi = {
     login: (body: LoginRequest) =>
         api
@@ -37,6 +43,9 @@ export const authApi = {
         api
             .get<ApiResponse<AuthUser>>("/platform/auth/me")
             .then((res) => res.data.data),
+
+    changePassword: (body: ChangePasswordRequest) =>
+        api.post("/platform/auth/change-password", body),
 
     logout: (refreshToken: string) =>
         api.post("/platform/auth/logout", { refreshToken }),

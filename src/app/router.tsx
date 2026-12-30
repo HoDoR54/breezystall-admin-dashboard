@@ -12,6 +12,7 @@ import DashboardLayout from "@/layouts/DashboardLayout";
 import DemoRequestsPage from "@/features/demo-requests/pages/DemoRequestsPage";
 import CreatePlanPage from "@/features/billing/pages/CreatePlanPage";
 import FeaturesPage from "@/features/billing/pages/FeaturesPage";
+import ChangePasswordPage from "@/features/auth/ChangePasswordPage";
 import LoginPage from "@/features/auth/LoginPage";
 import PaymentCredentialsPage from "@/features/settings/pages/PaymentCredentialsPage";
 import PaymentsPage from "@/features/billing/pages/PaymentsPage";
@@ -49,6 +50,10 @@ export const router = createBrowserRouter([
   {
     element: <ProtectedRoute />,
     children: [
+      {
+        path: "change-password",
+        element: <ChangePasswordPage />,
+      },
       {
         element: <DashboardLayout />,
         loader: ({ request }) => {

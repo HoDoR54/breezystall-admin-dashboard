@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2 } from "lucide-react"
 import { useForm } from "react-hook-form"
-import { Navigate, useNavigate } from "react-router-dom"
+import { Navigate, useNavigate, useSearchParams } from "react-router-dom"
 import { z } from "zod"
 
 import { Logo } from "@/components/Brand"
@@ -47,6 +47,8 @@ function loginErrorMessage(error: unknown): string {
 
 export default function LoginPage() {
     const navigate = useNavigate()
+    const [searchParams] = useSearchParams()
+    const passwordChanged = searchParams.get("passwordChanged") === "1"
     const accessToken = useAuthStore((s) => s.accessToken)
     const login = useLogin()
 
@@ -74,6 +76,11 @@ export default function LoginPage() {
                 <CardTitle className="text-xl">Sign in</CardTitle>
             </CardHeader>
             <CardContent>
+                {passwordChanged && (
+                    <p className="mb-4 rounded-md bg-emerald-500/10 px-3 py-2 text-sm text-emerald-600 dark:text-emerald-400">
+                        Password updated. Sign in with your new password.
+                    </p>
+                )}
                 <form
                     onSubmit={handleSubmit(onSubmit)}
                     className="flex flex-col gap-4"
