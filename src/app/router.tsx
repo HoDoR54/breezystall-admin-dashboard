@@ -177,11 +177,11 @@ export const router = createBrowserRouter([
             path: "audit-logs",
             element: <AuditLogsPage />,
           },
-          {
-            path: "*",
-            element: <NotFoundPage />,
-          },
         ],
+      },
+      {
+        path: "*",
+        element: <NotFoundPage />,
       },
     ],
   },

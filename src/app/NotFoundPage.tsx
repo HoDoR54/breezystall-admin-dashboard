@@ -1,18 +1,28 @@
 import { SearchX } from "lucide-react"
+import { useNavigate } from "react-router-dom"
 
-import { PageBreadcrumb } from "@/components/PageBreadcrumb"
-import { PageState } from "@/components/PageState"
+import { ThemeToggle } from "@/components/theme/ThemeToggle"
+import { Button } from "@/components/ui/button"
 
 export default function NotFoundPage() {
-    return (
-        <div className="flex flex-col gap-4">
-            <PageBreadcrumb />
+    const navigate = useNavigate()
 
-            <PageState
-                icon={SearchX}
-                title="Page not found"
-                description="The page you're looking for doesn't exist or may have been moved."
-            />
-        </div>
+    return (
+        <main className="relative flex min-h-screen flex-col items-center justify-center gap-6 p-6 text-center">
+            <div className="absolute top-4 right-4">
+                <ThemeToggle />
+            </div>
+            <SearchX className="size-12 text-muted-foreground" />
+            <div className="flex flex-col gap-1.5">
+                <h1 className="text-2xl font-medium text-muted-foreground">
+                    Page not found
+                </h1>
+                <p className="max-w-md text-sm text-muted-foreground">
+                    The page you&apos;re looking for doesn&apos;t exist or may
+                    have been moved.
+                </p>
+            </div>
+            <Button onClick={() => navigate("/")}>Back to dashboard</Button>
+        </main>
     )
 }
